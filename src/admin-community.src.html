@@ -177,17 +177,36 @@
 
 
   [hidden] { display: none !important; }
-  .fu { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--grid); }
-  .fu:last-of-type { border-bottom: 0; }
-  .fu:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  .fu-wrap { border-bottom: 1px solid var(--grid); transition: opacity .35s, transform .35s, max-height .4s; max-height: 400px; overflow: hidden; }
+  .fu-wrap:last-of-type { border-bottom: 0; }
+  .fu-wrap.open { background: color-mix(in srgb, var(--primary) 5%, var(--card)); box-shadow: inset 3px 0 0 var(--primary); }
+  .fu-wrap.done { opacity: 0; transform: translateX(24px); max-height: 0; }
+  .fu { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
+  .fu:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   .fu .t { flex: 1; min-width: 0; display: grid; gap: 2px; }
   .fu .t b { font-size: 14px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fu .t small { font-size: 12px; color: var(--muted-fg); font-weight: 600; }
   .fu .last { font-size: 13px; font-weight: 600; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fu .w { font-size: 12px; font-weight: 700; color: var(--muted-fg); white-space: nowrap; }
   .fu .w.bad { color: var(--danger); }
-  .fu .go { font-size: 12px; font-weight: 700; border: 2px solid var(--border); padding: 3px 8px; background: var(--card); white-space: nowrap; }
-  .fu:hover .go { background: var(--primary); color: #fff; }
+  .fu .go { font-size: 12px; font-weight: 700; border: 2px solid var(--border); padding: 3px 9px; background: var(--card); white-space: nowrap; }
+  .fu .go:hover, .fu .go.on { background: var(--inverse); color: var(--inverse-fg); }
+
+  /* quick reply input — slim, one line that grows */
+  .qr { display: grid; grid-template-columns: 28px 1fr; gap: 6px 10px; padding: 0 14px 12px 52px; animation: qrIn .16s ease-out; }
+  @keyframes qrIn { from { opacity: 0; transform: translateY(-4px); } }
+  .qr-av { width: 28px; height: 28px; border: 2px solid var(--border); object-fit: cover; object-position: 50% 20%; margin-top: 3px; }
+  .qr-box { display: flex; align-items: flex-end; gap: 6px; border: 2px solid var(--border); background: var(--card); padding: 3px 3px 3px 10px; transition: box-shadow .12s, transform .12s; }
+  .qr-box:focus-within { box-shadow: 3px 2px 0 0 var(--primary); transform: translate(-1px,-1px); }
+  .qr-box textarea { flex: 1; border: 0; outline: 0; background: transparent; resize: none; font: 600 13.5px/1.55 Cairo, sans-serif; padding: 5px 0; max-height: 140px; color: inherit; }
+  .qr-send { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border: 2px solid var(--border); background: var(--muted); color: var(--muted-fg); transition: background .12s, color .12s; }
+  .qr-box.has .qr-send { background: var(--primary); color: #fff; }
+  .qr-box.shake { animation: qrShake .35s; }
+  @keyframes qrShake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .qr-meta { grid-column: 2; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11px; font-weight: 600; color: var(--muted-fg); }
+  .qr-meta a { text-decoration: underline; text-underline-offset: 2px; }
+  .qr-team { font-family: Cairo; font-size: 10px; font-weight: 800; background: var(--inverse); color: var(--accent); padding: 0 5px; }
+  kbd { font: 700 10px "Space Grotesk"; border: 1.5px solid var(--border); padding: 0 4px; background: var(--card); }
 
   /* challenge learner preview (Arabic, mirrors the rail card) */
   .ch-prev { background: var(--primary); color: #fff; border: 2px solid var(--border); box-shadow: var(--shadow); padding: 16px; direction: rtl; font-family: Cairo, sans-serif; max-width: 340px; }
@@ -309,10 +328,11 @@ let settings = { enabled: true, promise: true, promiseH: 24, defaultAccess: "ope
 let tab = "followups";
 
 /* ── Tabs ────────────────────────────────────────────────────────────── */
-const TABS = [["followups","Follow-ups <span class='bd' id='fu-bd'>3</span>"],["challenges","⚔ Challenges"],["channels","Channels"],["announce","Announcements"],["settings","Settings"]];
+const TABS = [["followups","Follow-ups <span class='bd' id='fu-bd'></span>"],["challenges","⚔ Challenges"],["channels","Channels"],["announce","Announcements"],["settings","Settings"]];
 function setTab(t) { tab = t; render(); window.scrollTo({top:0}); }
 function render() {
   document.getElementById("tabs").innerHTML = TABS.map(([k,l]) => `<button class="${tab===k?"on":""}" onclick="setTab('${k}')">${l}</button>`).join("");
+  document.getElementById("fu-bd").textContent = followups.length;
   document.getElementById("view").innerHTML = ({ followups: followupsView, challenges: challengesView, channels: channelsView, announce, settings: settingsView })[tab]();
   document.getElementById("live-chip").className = "chip " + (settings.enabled ? "live" : "off");
   document.getElementById("live-chip").textContent = settings.enabled ? "● Live" : "● Off (kill switch)";
@@ -335,6 +355,7 @@ let followups = [
   { mine: false, who: "عمر خالد",   thread: "إمتى أستخدم Context وإمتى state library؟", ch: "React بالعربي", last: "Zustand ولا Redux Toolkit للمشروع ده؟", w: "6h", by: "Yehia" },
   { mine: false, who: "نور الهدى",  thread: "هل لازم أستخدم src folder ولا عادي من غيره؟", ch: "Next.js من الصفر", last: "لسه مفيش رد من التيم", w: "2d", none: true },
 ];
+let fuOpen = null;
 function followupsView() {
   const list = followups.filter(f => !fuMine || f.mine);
   return `
@@ -343,20 +364,47 @@ function followupsView() {
       <div><b>Waiting on the team</b> <small>· a learner replied last, or nobody answered yet</small></div>
       <div class="seg"><button class="${fuMine ? "on" : ""}" onclick="fuMine=true;render()">Mine ${followups.filter(f => f.mine).length}</button><button class="${!fuMine ? "on" : ""}" onclick="fuMine=false;render()">All team ${followups.length}</button></div>
     </div>
-    ${list.map(f => `
-    <a class="fu" href="community-mvp.html">
-      ${av(f.who)}
-      <div class="t">
-        <b class="ar" dir="rtl">${f.thread}</b>
-        <small><span class="ar">${f.who}</span> · ${f.none ? `<span style="color:var(--danger)">no answer yet</span>` : `replied to ${f.mine ? "you" : f.by}`} · <span class="ar">${f.ch}</span></small>
-        <span class="last ar" dir="rtl">${f.last}</span>
+    ${list.map(f => { const i = followups.indexOf(f), open = fuOpen === i; return `
+    <div class="fu-wrap ${open ? "open" : ""}" id="fu-${i}">
+      <div class="fu" onclick="fuToggle(${i})">
+        ${av(f.who)}
+        <div class="t">
+          <b class="ar" dir="rtl">${f.thread}</b>
+          <small><span class="ar">${f.who}</span> · ${f.none ? `<span style="color:var(--danger)">no answer yet</span>` : `replied to ${f.mine ? "you" : f.by}`} · <span class="ar">${f.ch}</span></small>
+          <span class="last ar" dir="rtl">${f.last}</span>
+        </div>
+        <span class="w ${/d/.test(f.w) ? "bad" : ""}">${f.w}</span>
+        <button class="go ${open ? "on" : ""}" onclick="event.stopPropagation();fuToggle(${i})">${open ? "Cancel" : "↩ Reply"}</button>
       </div>
-      <span class="w ${/d/.test(f.w) ? "bad" : ""}">${f.w}</span>
-      <span class="go">Reply ↗</span>
-    </a>`).join("") || `<div style="padding:30px;text-align:center" class="muted">All caught up 🎉</div>`}
-    <span class="note" style="top:-12px;right:14px">One row per thread · reply in the community and it leaves the list</span>
+      ${open ? `
+      <div class="qr">
+        <img class="qr-av" src="${ME_IMG}" alt="" />
+        <div class="qr-box">
+          <textarea id="qr-${i}" dir="rtl" rows="1" placeholder="رد على ${f.who}…" oninput="qrGrow(this)" onkeydown="qrKey(event, ${i})"></textarea>
+          <button class="qr-send" title="Send (Enter)" onclick="fuSend(${i})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+        </div>
+        <div class="qr-meta"><span>Replying as <b>Yasser</b> <span class="qr-team">تيم يحيى تك</span></span><span><kbd>Enter</kbd> send · <kbd>Shift+Enter</kbd> new line · <kbd>Esc</kbd> cancel · <a href="community-mvp.html">open thread ↗</a></span></div>
+      </div>` : ""}
+    </div>`; }).join("") || `<div style="padding:30px;text-align:center" class="muted">All caught up 🎉</div>`}
+    <span class="note" style="top:-12px;right:14px">Reply inline — the thread leaves the list once you answer</span>
   </div>
   <p class="muted" style="font-size:12px;margin-top:12px">You also get the bell + an email when someone comments on your answer (Settings → Notifications). Votes don't land here.</p>`;
+}
+function fuToggle(i) { fuOpen = fuOpen === i ? null : i; render(); if (fuOpen !== null) setTimeout(() => document.getElementById("qr-" + i)?.focus(), 30); }
+function qrGrow(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 140) + "px"; el.closest(".qr-box").classList.toggle("has", !!el.value.trim()); }
+function qrKey(e, i) {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); fuSend(i); }
+  if (e.key === "Escape") { e.stopPropagation(); fuOpen = null; render(); }
+}
+function fuSend(i) {
+  const ta = document.getElementById("qr-" + i);
+  if (!ta.value.trim()) { ta.focus(); ta.closest(".qr-box").classList.add("shake"); setTimeout(() => ta.closest(".qr-box").classList.remove("shake"), 400); return; }
+  const f = followups[i], row = document.getElementById("fu-" + i);
+  row.classList.add("done");
+  setTimeout(() => {
+    followups.splice(i, 1); fuOpen = null; render();
+    toast(`Replied to ${f.who} ✓ — notified in-app + email`);
+  }, 420);
 }
 
 /* ── Challenges (manual now, AI-generated later) ─────────────────────── */
