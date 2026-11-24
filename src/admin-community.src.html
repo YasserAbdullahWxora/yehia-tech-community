@@ -117,7 +117,13 @@
   tbody tr:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
   .chn { display: flex; align-items: center; gap: 8px; font-weight: 700; }
   .chn .ic { width: 26px; height: 26px; border: 2px solid var(--border); display: grid; place-items: center; font-size: 12px; flex: none; background: var(--card); }
-  .chn .ic.c { background: var(--primary); color: #fff; font-size: 10px; }
+  .chn .ic.c { background: var(--inverse); color: var(--accent); font: 700 10px "Space Grotesk"; }
+  svg.i { flex: none; display: inline-block; vertical-align: -2px; }
+  .nav a svg.i { opacity: .85; } .nav a.on svg.i, .nav a:hover svg.i { opacity: 1; }
+  .access svg.i, .chip svg.i { vertical-align: -2px; }
+  .imgdrop svg.i { margin: 0 auto 4px; display: block; }
+  .ch-prev .cp-hd { gap: 12px; justify-content: flex-start; }
+  .cp-big { width: 46px; height: 46px; flex: none; display: grid; place-items: center; background: var(--accent); color: #000; border: 2px solid #000; box-shadow: 3px 3px 0 #000; transform: rotate(-4deg); }
   .chn .ar { font-weight: 700; font-size: 12px; color: var(--muted-fg); }
   .access { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 12px; border: 2px solid var(--border); padding: 1px 6px; background: var(--card); }
   .access.members { background: var(--streak); color: #fff; }
@@ -235,28 +241,28 @@
   <aside class="side">
     <div class="brand"><div class="logo">Y</div><div><b>Yehia Tech</b><small>ADMIN</small></div></div>
     <nav class="nav">
-      <a href="#">▦ Dashboard</a>
+      <a href="#"><i data-i="layout"></i>Dashboard</a>
       <div class="sec">ACADEMY</div>
-      <a href="#">🎓 Courses</a>
-      <a href="#">▶ Masterclasses</a>
-      <a href="#">📘 Ebooks</a>
-      <a href="#">⚔ Challenges</a>
-      <a href="#">★ Reviews</a>
-      <a href="#">💬 Discussions <span class="bd">7</span></a>
-      <a href="#" class="on rel">👥 Community <span class="nw">NEW</span></a>
+      <a href="#"><i data-i="graduation"></i>Courses</a>
+      <a href="#"><i data-i="play"></i>Masterclasses</a>
+      <a href="#"><i data-i="book"></i>Ebooks</a>
+      <a href="#"><i data-i="swords"></i>Challenges</a>
+      <a href="#"><i data-i="star"></i>Reviews</a>
+      <a href="#"><i data-i="message"></i>Discussions <span class="bd">7</span></a>
+      <a href="#" class="on rel"><i data-i="users"></i>Community <span class="nw">NEW</span></a>
       <div class="sec">CRM</div>
-      <a href="#">📥 Inbox <span class="bd">3</span></a>
-      <a href="#">📇 Customers</a>
+      <a href="#"><i data-i="inbox"></i>Inbox <span class="bd">3</span></a>
+      <a href="#"><i data-i="contact"></i>Customers</a>
       <div class="sec">MARKETING</div>
-      <a href="#">✉ Email campaigns</a>
-      <a href="#">📣 Offer banners</a>
+      <a href="#"><i data-i="mail"></i>Email campaigns</a>
+      <a href="#"><i data-i="megaphone"></i>Offer banners</a>
       <div class="sec">COMMERCE</div>
-      <a href="#">🛍 Orders</a>
-      <a href="#">$ Pricing</a>
+      <a href="#"><i data-i="bag"></i>Orders</a>
+      <a href="#"><i data-i="dollar"></i>Pricing</a>
       <div class="sec">MEDIA</div>
-      <a href="#">🖼 Image library</a>
+      <a href="#"><i data-i="image"></i>Image library</a>
       <div class="sec">SYSTEM</div>
-      <a href="#">⚙ Settings</a>
+      <a href="#"><i data-i="settings"></i>Settings</a>
     </nav>
     <div class="side-foot"><img id="me-img" alt="" /> Yasser Abdullah</div>
   </aside>
@@ -270,8 +276,8 @@
       </div>
       <div class="act">
         <a class="btn" href="community-mvp.html">↗ View community</a>
-        <button class="btn" onclick="editChallenge('new')">⚔ New challenge</button>
-        <button class="btn accent" onclick="setTab('announce')">📣 New announcement</button>
+        <button class="btn" onclick="editChallenge('new')"><i data-i="swords"></i> New challenge</button>
+        <button class="btn accent" onclick="setTab('announce')"><i data-i="megaphone"></i> New announcement</button>
       </div>
     </div>
 
@@ -291,20 +297,54 @@
 </div>
 
 <script>
+/* ── Line icons (same set + stroke as the community page) ──────────── */
+const ICO = {
+  layout: `<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>`,
+  graduation: `<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>`,
+  play: `<polygon points="7 4 19 12 7 20 7 4"/>`,
+  book: `<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>`,
+  swords: `<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/>`,
+  star: `<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>`,
+  message: `<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>`,
+  users: `<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>`,
+  inbox: `<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>`,
+  contact: `<rect x="3" y="4" width="18" height="16"/><circle cx="12" cy="10" r="3"/><path d="M7 20c0-2.8 2.2-5 5-5s5 2.2 5 5"/>`,
+  mail: `<rect x="2" y="4" width="20" height="16"/><path d="m22 7-10 6L2 7"/>`,
+  megaphone: `<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>`,
+  bag: `<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>`,
+  dollar: `<line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>`,
+  image: `<rect x="3" y="3" width="18" height="18"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>`,
+  settings: `<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>`,
+  rocket: `<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>`,
+  lock: `<rect x="4" y="11" width="16" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>`,
+  globe: `<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>`,
+  eye: `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>`,
+  eyeoff: `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><path d="m3 3 18 18"/>`,
+  shield: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>`,
+  bulb: `<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>`,
+  plus: `<path d="M12 5v14M5 12h14"/>`,
+  trophy: `<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>`,
+  sparkles: `<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4"/>`,
+  gift: `<rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M19 12v9H5v-9"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>`,
+};
+const I = (n, s = 15) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICO[n]}</svg>`;
+function hydrateIcons() { document.querySelectorAll("[data-i]").forEach(el => { el.outerHTML = I(el.dataset.i, +(el.dataset.s || 15)); }); }
+
 const ME_IMG = "{{ME}}";
 document.getElementById("me-img").src = ME_IMG;
+hydrateIcons();
 
 /* ── Data ────────────────────────────────────────────────────────────── */
 const ACCESS = {
-  open:     { label: "Open to all",          icon: "🌍", help: "Any signed-in learner can read, ask, reply and vote. Default for every channel." },
-  members:  { label: "Course members only",  icon: "🔒", help: "Everyone can read. Only learners with access to the course (and staff) can ask, reply and vote. Shows an upsell to the rest." },
-  readonly: { label: "Read-only",            icon: "👁", help: "Everyone can read. Nobody but staff can post or reply (e.g. a retired course)." },
-  hidden:   { label: "Hidden",               icon: "🚫", help: "Removed from /community for learners. Lesson discussions keep working inside the lesson." },
+  open:     { label: "Open to all",          icon: "globe", help: "Any signed-in learner can read, ask, reply and vote. Default for every channel." },
+  members:  { label: "Course members only",  icon: "lock", help: "Everyone can read. Only learners with access to the course (and staff) can ask, reply and vote. Shows an upsell to the rest." },
+  readonly: { label: "Read-only",            icon: "eye", help: "Everyone can read. Nobody but staff can post or reply (e.g. a retired course)." },
+  hidden:   { label: "Hidden",               icon: "eyeoff", help: "Removed from /community for learners. Lesson discussions keep working inside the lesson." },
 };
 let channels = [
-  { id: "announcements", icon: "📣", name: "Announcements", ar: "الإعلانات", kind: "Feed", type: "system", access: "staff", post: "Staff only", reply: "All", approval: false, pinned: "Community rules 👋", t7: 3, open: 0, fa: "—", last: "3h", trend: [1,0,0,1,0,1,0,0,1,0,0,1,0,1], health: "active", enabled: true },
-  { id: "general", icon: "💬", name: "General", ar: "عام", kind: "Q&A", type: "system", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "—", t7: 41, open: 6, fa: "3.1h", last: "12m", trend: [3,5,4,6,8,5,7,6,9,7,8,10,9,11], health: "active", enabled: true },
-  { id: "showcase", icon: "🚀", name: "Showcase", ar: "مشاريعي", kind: "Feed", type: "system", access: "open", post: "Signed-in", reply: "Signed-in", approval: true, pinned: "Weekly challenge", t7: 17, open: 0, fa: "—", last: "1h", trend: [1,2,1,3,2,2,4,3,2,5,3,4,6,5], health: "active", enabled: true },
+  { id: "announcements", icon: "megaphone", name: "Announcements", ar: "الإعلانات", kind: "Feed", type: "system", access: "staff", post: "Staff only", reply: "All", approval: false, pinned: "Community rules 👋", t7: 3, open: 0, fa: "—", last: "3h", trend: [1,0,0,1,0,1,0,0,1,0,0,1,0,1], health: "active", enabled: true },
+  { id: "general", icon: "message", name: "General", ar: "عام", kind: "Q&A", type: "system", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "—", t7: 41, open: 6, fa: "3.1h", last: "12m", trend: [3,5,4,6,8,5,7,6,9,7,8,10,9,11], health: "active", enabled: true },
+  { id: "showcase", icon: "rocket", name: "Showcase", ar: "مشاريعي", kind: "Feed", type: "system", access: "open", post: "Signed-in", reply: "Signed-in", approval: true, pinned: "Weekly challenge", t7: 17, open: 0, fa: "—", last: "1h", trend: [1,2,1,3,2,2,4,3,2,5,3,4,6,5], health: "active", enabled: true },
   { id: "nextjs", icon: "NX", name: "Next.js من الصفر", ar: "", kind: "Q&A", type: "course", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "Search before asking", t7: 64, open: 4, fa: "4.8h", last: "25m", trend: [6,8,7,9,10,8,11,12,9,13,11,14,12,15], health: "active", enabled: true },
   { id: "react", icon: "RE", name: "React بالعربي", ar: "", kind: "Q&A", type: "course", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "—", t7: 38, open: 2, fa: "6.2h", last: "55m", trend: [5,4,6,5,7,6,5,8,6,7,6,8,7,9], health: "active", enabled: true },
   { id: "node", icon: "ND", name: "Node.js Backend", ar: "", kind: "Q&A", type: "course", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "—", t7: 12, open: 1, fa: "9.5h", last: "2h", trend: [2,1,2,3,1,2,2,1,3,2,2,1,2,3], health: "quiet", enabled: true },
@@ -328,7 +368,7 @@ let settings = { enabled: true, promise: true, promiseH: 24, defaultAccess: "ope
 let tab = "followups";
 
 /* ── Tabs ────────────────────────────────────────────────────────────── */
-const TABS = [["followups","Follow-ups <span class='bd' id='fu-bd'></span>"],["challenges","⚔ Challenges"],["channels","Channels"],["announce","Announcements"],["settings","Settings"]];
+const TABS = [["followups","Follow-ups <span class='bd' id='fu-bd'></span>"],["challenges",`${I("swords", 14)} Challenges`],["channels","Channels"],["announce","Announcements"],["settings","Settings"]];
 function setTab(t) { tab = t; render(); window.scrollTo({top:0}); }
 function render() {
   document.getElementById("tabs").innerHTML = TABS.map(([k,l]) => `<button class="${tab===k?"on":""}" onclick="setTab('${k}')">${l}</button>`).join("");
@@ -427,9 +467,9 @@ let picked = new Set();
 const CH_STATUS = { live: ["g", "● Live"], scheduled: ["b", "◷ Scheduled"], draft: ["", "✎ Draft"], ended: ["k", "✓ Ended"] };
 function challengePreview(c) {
   return `<div class="ch-prev">
-    <div class="cp-hd"><b>⚔ تحدي الأسبوع</b><span class="chip y" style="font-family:Cairo">من التيم</span></div>
+    <div class="cp-hd"><span class="cp-big">${I("swords", 28)}</span><div style="flex:1"><b>تحدي الأسبوع</b><div style="font:700 12px Space Grotesk;opacity:.9">⏱ 3d 14h left</div></div></div>
     <p><b>${c.title}</b> — ${c.brief || "…"}</p>
-    <div class="cp-prize">🎁 +${c.pts} XP لكل مشاركة · ميداليات للمراكز ١–٥ 🥇🥈🥉</div>
+    <div class="cp-prize">${I("gift", 14)} +${c.pts} XP لكل مشاركة · ميداليات للمراكز ١–٥</div>
     <div class="cp-cd"><span>3d</span><span>14h</span><span>22m</span></div>
     <span class="btn sm accent" style="font-family:Cairo">شارك مشروعك ←</span>
   </div>`;
@@ -439,7 +479,7 @@ function challengesView() {
   return `
   <div class="impact rel" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px">
     <span><b>Manual for now.</b> One live challenge per week (Sat → Fri), shown on /community and in the right rail. Entries are posts in <span class="ar">مشاريعي</span>.</span>
-    <button class="btn sm" disabled style="opacity:.55;cursor:not-allowed">✨ Draft with AI from a course <span class="chip">Phase 2</span></button>
+    <button class="btn sm" disabled style="opacity:.55;cursor:not-allowed">${I("sparkles", 14)} Draft with AI from a course <span class="chip">Phase 2</span></button>
     <span class="note" style="top:-14px;right:14px">AI drafts from course content later — same form</span>
   </div>
   <div class="grid g2" style="margin-bottom:20px">
@@ -448,14 +488,14 @@ function challengesView() {
       <div class="bd">
         <div class="ar" dir="rtl" style="font-size:20px;font-weight:900;text-align:right">${live.title}</div>
         <div class="ar muted" dir="rtl" style="text-align:right;margin-top:4px;font-size:13px;line-height:1.7">${live.brief}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><span class="chip b">🎓 ${live.course}</span><span class="chip">🚀 <span class="ar">مشاريعي</span></span><span class="chip y">+${live.pts} pts</span><span class="chip">🏆 Top ${live.winners}</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><span class="chip b">${I("graduation", 12)} ${live.course}</span><span class="chip">${I("rocket", 12)} <span class="ar">مشاريعي</span></span><span class="chip y">+${live.pts} pts</span><span class="chip">🏆 Top ${live.winners}</span></div>
         <div class="grid g3" style="margin-top:16px;gap:12px">
           ${kpi("Submissions", live.subs, "posts in Showcase")}
           ${kpi("Participants", live.people, "unique learners")}
           ${kpi("Ends in", live.ends, "auto-closes Fri 23:59")}
         </div>
         <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
-          <button class="btn primary" onclick="openSubmissions(1)">🏆 Review submissions</button>
+          <button class="btn primary" onclick="openSubmissions(1)">${I("trophy", 14)} Review submissions</button>
           <button class="btn" onclick="editChallenge(1)">Edit</button>
           <button class="btn danger" onclick="toast('Challenge ended early')">End early</button>
         </div>
@@ -492,13 +532,13 @@ function editChallenge(id) {
       <div class="fld"><label>Brief (Arabic)</label><textarea rows="3" dir="rtl" class="ar" placeholder="اشرح المطلوب في سطرين…">${c.brief}</textarea><div class="help">Say what to build, what counts, and where to post it.</div></div>
       <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
         <div class="fld"><label>Linked course (optional)</label><select class="ar">${courses.map(x => `<option ${x === c.course ? "selected" : ""}>${x}</option>`).join("")}</select><div class="help">Adds “from the course” link + upsell.</div></div>
-        <div class="fld"><label>Entries are posted in</label><select><option>🚀 مشاريعي (Showcase)</option></select><div class="help">Tagged with the challenge automatically.</div></div>
+        <div class="fld"><label>Entries are posted in</label><select><option>مشاريعي (Showcase)</option></select><div class="help">Tagged with the challenge automatically.</div></div>
       </div>
       <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
         <div class="fld"><label>Starts</label><input type="text" value="Sat, Nov 29 · 00:00" /></div>
         <div class="fld"><label>Ends</label><input type="text" value="Fri, Dec 5 · 23:59" /></div>
       </div>
-      <div class="fld"><label>Cover image (optional, Media Library)</label><div class="imgdrop" style="height:90px">🖼 Choose from Media Library</div></div>
+      <div class="fld"><label>Cover image (optional, Media Library)</label><div class="imgdrop" style="height:90px"><span>${I("image", 22)}<br>Choose from Media Library</span></div></div>
       <div class="sec-t">REWARD</div>
       <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
         <div class="fld"><label>Points for every entry</label><input type="text" value="${c.pts}" class="num" /><div class="help">XP for every entry</div></div>
@@ -521,7 +561,7 @@ function openSubmissions(id) {
   const rows = () => submissions.map((s, i) => `<div class="row">
       ${av(s.who)}<div class="t"><b class="ar">${s.t}</b><small class="ar">${s.who}</small></div>
       <span class="num muted" style="font-size:12px">▲ ${s.votes}</span>
-      <button class="btn sm ${picked.has(i) ? "accent" : ""}" onclick="togglePick(${i})">${picked.has(i) ? "🏆 Winner #" + ([...picked].indexOf(i) + 1) : "Pick"}</button>
+      <button class="btn sm ${picked.has(i) ? "accent" : ""}" onclick="togglePick(${i})">${picked.has(i) ? `${I("trophy", 12)} Winner #` + ([...picked].indexOf(i) + 1) : "Pick"}</button>
     </div>`).join("");
   document.getElementById("drawer").innerHTML = `
     <div class="dhd"><b>Submissions · <span class="ar">${c.title}</span></b><button class="btn sm" onclick="closeDrawer()">✕</button></div>
@@ -541,12 +581,12 @@ function openSubmissions(id) {
 
 /* ── Channels ────────────────────────────────────────────────────────── */
 function chName(c) {
-  const ic = c.type === "course" ? `<span class="ic c">${c.icon}</span>` : `<span class="ic">${c.icon}</span>`;
+  const ic = c.type === "course" ? `<span class="ic c">${c.icon}</span>` : `<span class="ic">${I(c.icon, 14)}</span>`;
   return `<span class="chn">${ic}<span><span class="${c.type==="course"?"ar":""}">${c.name}</span> ${c.ar ? `<span class="ar">${c.ar}</span>` : ""}</span></span>`;
 }
 function accessChip(a) {
-  if (a === "staff") return `<span class="access staff">🛡 Staff posts only</span>`;
-  const x = ACCESS[a]; return `<span class="access ${a}">${x.icon} ${x.label}</span>`;
+  if (a === "staff") return `<span class="access staff">${I("shield", 13)} Staff posts only</span>`;
+  const x = ACCESS[a]; return `<span class="access ${a}">${I(x.icon, 13)} ${x.label}</span>`;
 }
 function channelsView() {
   const sys = channels.filter(c => c.type === "system"), crs = channels.filter(c => c.type === "course");
@@ -554,7 +594,7 @@ function channelsView() {
       <td class="handle">⋮⋮</td>
       <td>${chName(c)}</td>
       <td><span class="chip ${c.kind==="Q&A"?"b":"y"}">${c.kind}</span></td>
-      <td>${c.type==="course" && c.access!=="staff" ? `<select class="sel" style="box-shadow:none;padding:3px 6px;font-size:12px" onchange="setAccess('${c.id}',this.value)">${Object.entries(ACCESS).map(([k,v]) => `<option value="${k}" ${c.access===k?"selected":""}>${v.icon} ${v.label}</option>`).join("")}</select>` : accessChip(c.access)}</td>
+      <td>${c.type==="course" && c.access!=="staff" ? `<select class="sel" style="box-shadow:none;padding:3px 6px;font-size:12px" onchange="setAccess('${c.id}',this.value)">${Object.entries(ACCESS).map(([k,v]) => `<option value="${k}" ${c.access===k?"selected":""}>${v.label}</option>`).join("")}</select>` : accessChip(c.access)}</td>
       <td class="muted">${c.post}</td>
       <td class="muted ar">${c.pinned}</td>
       <td><button class="toggle ${c.enabled?"on":""}" onclick="this.classList.toggle('on')"></button></td>
@@ -572,7 +612,7 @@ function channelsView() {
   </div>
   <div class="card rel">
     <div class="hd"><div><b>Course channels</b> <small>· one per published course, created automatically · holds the course's lesson discussions</small></div>
-      <span class="muted" style="font-size:12px">New courses start as: <b>${ACCESS[settings.defaultAccess].icon} ${ACCESS[settings.defaultAccess].label}</b></span></div>
+      <span class="muted" style="font-size:12px">New courses start as: <b>${ACCESS[settings.defaultAccess].label}</b></span></div>
     <table>${head}<tbody>${rows(crs)}</tbody></table>
     <span class="note" style="bottom:-12px;left:120px">Access change = instant · logged in audit log</span>
   </div>`;
@@ -585,7 +625,7 @@ function setAccess(id, a) {
   render();
 }
 function editChannel(id) {
-  const c = id === "new" ? { id: "new", icon: "💡", name: "", ar: "", kind: "Q&A", type: "system", access: "open", approval: false, pinned: "—" } : channels.find(x => x.id === id);
+  const c = id === "new" ? { id: "new", icon: "bulb", name: "", ar: "", kind: "Q&A", type: "system", access: "open", approval: false, pinned: "—" } : channels.find(x => x.id === id);
   const isCourse = c.type === "course";
   document.getElementById("drawer").innerHTML = `
     <div class="dhd"><b>${id === "new" ? "New channel" : "Edit channel"}</b><button class="btn sm" onclick="closeDrawer()">✕</button></div>
@@ -597,7 +637,7 @@ function editChannel(id) {
       <div class="fld"><label>Kind</label><select><option ${c.kind==="Q&A"?"selected":""}>Q&A — questions have Open / Answered, land in the admin Open queue</option><option ${c.kind==="Feed"?"selected":""}>Feed — posts, no answer state, not in the queue</option></select></div>`}
       <div class="sec-t">ACCESS</div>
       <div class="radio-card" id="acc">
-        ${Object.entries(ACCESS).map(([k,v]) => `<label class="${c.access===k?"on":""}" onclick="this.parentElement.querySelectorAll('label').forEach(l=>l.classList.remove('on'));this.classList.add('on')"><input type="radio" name="acc" ${c.access===k?"checked":""} ${!isCourse && k==="members" ? "disabled" : ""}/><span><b>${v.icon} ${v.label}${k==="open"?" <span class='chip g' style='margin-left:4px'>Default</span>":""}</b><small>${v.help}${!isCourse && k==="members" ? " (course channels only)" : ""}</small></span></label>`).join("")}
+        ${Object.entries(ACCESS).map(([k,v]) => `<label class="${c.access===k?"on":""}" onclick="this.parentElement.querySelectorAll('label').forEach(l=>l.classList.remove('on'));this.classList.add('on')"><input type="radio" name="acc" ${c.access===k?"checked":""} ${!isCourse && k==="members" ? "disabled" : ""}/><span><b>${I(v.icon, 14)} ${v.label}${k==="open"?" <span class='chip g' style='margin-left:4px'>Default</span>":""}</b><small>${v.help}${!isCourse && k==="members" ? " (course channels only)" : ""}</small></span></label>`).join("")}
       </div>
       ${isCourse ? `<div class="help muted" style="font-size:11px;margin-top:6px">Affects ${c.t7 ? "~" + Math.round(c.t7 * 9) : 0} learners who posted here this month. Existing threads stay visible.</div>` : ""}
       <div class="sec-t">POSTING</div>
@@ -624,7 +664,7 @@ function announce() {
       <div class="bd">
         <div class="fld"><label>Title (Arabic)</label><input type="text" dir="rtl" class="ar" value="🎉 كورس TypeScript للمحترفين نزل!" /></div>
         <div class="fld"><label>Body (Arabic)</label><textarea rows="4" dir="rtl" class="ar">٤٢ درس من الـ basics لحد generics. متاح للمشتركين من النهارده.</textarea></div>
-        <div class="fld"><label>Image (one, from Media Library)</label><div class="imgdrop">🖼 Choose from Media Library<br><span style="font-weight:600">1200×630 · jpg/png/webp</span></div></div>
+        <div class="fld"><label>Image (one, from Media Library)</label><div class="imgdrop"><span>${I("image", 22)}<br>Choose from Media Library<br><span style="font-weight:600">1200×630 · jpg/png/webp</span></span></div></div>
         <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
           <div class="fld"><label>CTA label</label><input type="text" dir="rtl" class="ar" value="شوف الكورس" /></div>
           <div class="fld"><label>CTA link</label><input type="text" value="/courses/typescript-pro" /></div>
@@ -670,7 +710,7 @@ function settingsView() {
         <div class="hd"><b>Access & posting</b></div>
         <div class="bd">
           <div class="fld" style="margin-top:4px"><label>New course channels start as</label>
-            <select onchange="settings.defaultAccess=this.value">${Object.entries(ACCESS).map(([k,v]) => `<option value="${k}" ${settings.defaultAccess===k?"selected":""}>${v.icon} ${v.label}</option>`).join("")}</select>
+            <select onchange="settings.defaultAccess=this.value">${Object.entries(ACCESS).map(([k,v]) => `<option value="${k}" ${settings.defaultAccess===k?"selected":""}>${v.label}</option>`).join("")}</select>
             <div class="help">Decided: open to all. You can still lock any single channel from Channels.</div></div>
           ${sw("freePost", "Free-course learners can post", "Off = they can read and vote only.", ` <span class="chip y">Open Q5</span>`)}
           ${sw("annReplies", "Learners can reply to announcements", "Off = reactions only.", ` <span class="chip y">Open Q3</span>`)}

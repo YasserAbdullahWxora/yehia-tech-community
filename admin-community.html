@@ -117,7 +117,13 @@
   tbody tr:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
   .chn { display: flex; align-items: center; gap: 8px; font-weight: 700; }
   .chn .ic { width: 26px; height: 26px; border: 2px solid var(--border); display: grid; place-items: center; font-size: 12px; flex: none; background: var(--card); }
-  .chn .ic.c { background: var(--primary); color: #fff; font-size: 10px; }
+  .chn .ic.c { background: var(--inverse); color: var(--accent); font: 700 10px "Space Grotesk"; }
+  svg.i { flex: none; display: inline-block; vertical-align: -2px; }
+  .nav a svg.i { opacity: .85; } .nav a.on svg.i, .nav a:hover svg.i { opacity: 1; }
+  .access svg.i, .chip svg.i { vertical-align: -2px; }
+  .imgdrop svg.i { margin: 0 auto 4px; display: block; }
+  .ch-prev .cp-hd { gap: 12px; justify-content: flex-start; }
+  .cp-big { width: 46px; height: 46px; flex: none; display: grid; place-items: center; background: var(--accent); color: #000; border: 2px solid #000; box-shadow: 3px 3px 0 #000; transform: rotate(-4deg); }
   .chn .ar { font-weight: 700; font-size: 12px; color: var(--muted-fg); }
   .access { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 12px; border: 2px solid var(--border); padding: 1px 6px; background: var(--card); }
   .access.members { background: var(--streak); color: #fff; }
@@ -235,28 +241,28 @@
   <aside class="side">
     <div class="brand"><div class="logo">Y</div><div><b>Yehia Tech</b><small>ADMIN</small></div></div>
     <nav class="nav">
-      <a href="#">▦ Dashboard</a>
+      <a href="#"><i data-i="layout"></i>Dashboard</a>
       <div class="sec">ACADEMY</div>
-      <a href="#">🎓 Courses</a>
-      <a href="#">▶ Masterclasses</a>
-      <a href="#">📘 Ebooks</a>
-      <a href="#">⚔ Challenges</a>
-      <a href="#">★ Reviews</a>
-      <a href="#">💬 Discussions <span class="bd">7</span></a>
-      <a href="#" class="on rel">👥 Community <span class="nw">NEW</span></a>
+      <a href="#"><i data-i="graduation"></i>Courses</a>
+      <a href="#"><i data-i="play"></i>Masterclasses</a>
+      <a href="#"><i data-i="book"></i>Ebooks</a>
+      <a href="#"><i data-i="swords"></i>Challenges</a>
+      <a href="#"><i data-i="star"></i>Reviews</a>
+      <a href="#"><i data-i="message"></i>Discussions <span class="bd">7</span></a>
+      <a href="#" class="on rel"><i data-i="users"></i>Community <span class="nw">NEW</span></a>
       <div class="sec">CRM</div>
-      <a href="#">📥 Inbox <span class="bd">3</span></a>
-      <a href="#">📇 Customers</a>
+      <a href="#"><i data-i="inbox"></i>Inbox <span class="bd">3</span></a>
+      <a href="#"><i data-i="contact"></i>Customers</a>
       <div class="sec">MARKETING</div>
-      <a href="#">✉ Email campaigns</a>
-      <a href="#">📣 Offer banners</a>
+      <a href="#"><i data-i="mail"></i>Email campaigns</a>
+      <a href="#"><i data-i="megaphone"></i>Offer banners</a>
       <div class="sec">COMMERCE</div>
-      <a href="#">🛍 Orders</a>
-      <a href="#">$ Pricing</a>
+      <a href="#"><i data-i="bag"></i>Orders</a>
+      <a href="#"><i data-i="dollar"></i>Pricing</a>
       <div class="sec">MEDIA</div>
-      <a href="#">🖼 Image library</a>
+      <a href="#"><i data-i="image"></i>Image library</a>
       <div class="sec">SYSTEM</div>
-      <a href="#">⚙ Settings</a>
+      <a href="#"><i data-i="settings"></i>Settings</a>
     </nav>
     <div class="side-foot"><img id="me-img" alt="" /> Yasser Abdullah</div>
   </aside>
@@ -270,8 +276,8 @@
       </div>
       <div class="act">
         <a class="btn" href="community-mvp.html">↗ View community</a>
-        <button class="btn" onclick="editChallenge('new')">⚔ New challenge</button>
-        <button class="btn accent" onclick="setTab('announce')">📣 New announcement</button>
+        <button class="btn" onclick="editChallenge('new')"><i data-i="swords"></i> New challenge</button>
+        <button class="btn accent" onclick="setTab('announce')"><i data-i="megaphone"></i> New announcement</button>
       </div>
     </div>
 
@@ -291,20 +297,54 @@
 </div>
 
 <script>
+/* ── Line icons (same set + stroke as the community page) ──────────── */
+const ICO = {
+  layout: `<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>`,
+  graduation: `<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>`,
+  play: `<polygon points="7 4 19 12 7 20 7 4"/>`,
+  book: `<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>`,
+  swords: `<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/>`,
+  star: `<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>`,
+  message: `<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>`,
+  users: `<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>`,
+  inbox: `<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>`,
+  contact: `<rect x="3" y="4" width="18" height="16"/><circle cx="12" cy="10" r="3"/><path d="M7 20c0-2.8 2.2-5 5-5s5 2.2 5 5"/>`,
+  mail: `<rect x="2" y="4" width="20" height="16"/><path d="m22 7-10 6L2 7"/>`,
+  megaphone: `<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>`,
+  bag: `<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>`,
+  dollar: `<line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>`,
+  image: `<rect x="3" y="3" width="18" height="18"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>`,
+  settings: `<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>`,
+  rocket: `<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>`,
+  lock: `<rect x="4" y="11" width="16" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>`,
+  globe: `<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>`,
+  eye: `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>`,
+  eyeoff: `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><path d="m3 3 18 18"/>`,
+  shield: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>`,
+  bulb: `<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>`,
+  plus: `<path d="M12 5v14M5 12h14"/>`,
+  trophy: `<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>`,
+  sparkles: `<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4"/>`,
+  gift: `<rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M19 12v9H5v-9"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>`,
+};
+const I = (n, s = 15) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICO[n]}</svg>`;
+function hydrateIcons() { document.querySelectorAll("[data-i]").forEach(el => { el.outerHTML = I(el.dataset.i, +(el.dataset.s || 15)); }); }
+
 const ME_IMG = "data:image/jpeg;base64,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";
 document.getElementById("me-img").src = ME_IMG;
+hydrateIcons();
 
 /* ── Data ────────────────────────────────────────────────────────────── */
 const ACCESS = {
-  open:     { label: "Open to all",          icon: "🌍", help: "Any signed-in learner can read, ask, reply and vote. Default for every channel." },
-  members:  { label: "Course members only",  icon: "🔒", help: "Everyone can read. Only learners with access to the course (and staff) can ask, reply and vote. Shows an upsell to the rest." },
-  readonly: { label: "Read-only",            icon: "👁", help: "Everyone can read. Nobody but staff can post or reply (e.g. a retired course)." },
-  hidden:   { label: "Hidden",               icon: "🚫", help: "Removed from /community for learners. Lesson discussions keep working inside the lesson." },
+  open:     { label: "Open to all",          icon: "globe", help: "Any signed-in learner can read, ask, reply and vote. Default for every channel." },
+  members:  { label: "Course members only",  icon: "lock", help: "Everyone can read. Only learners with access to the course (and staff) can ask, reply and vote. Shows an upsell to the rest." },
+  readonly: { label: "Read-only",            icon: "eye", help: "Everyone can read. Nobody but staff can post or reply (e.g. a retired course)." },
+  hidden:   { label: "Hidden",               icon: "eyeoff", help: "Removed from /community for learners. Lesson discussions keep working inside the lesson." },
 };
 let channels = [
-  { id: "announcements", icon: "📣", name: "Announcements", ar: "الإعلانات", kind: "Feed", type: "system", access: "staff", post: "Staff only", reply: "All", approval: false, pinned: "Community rules 👋", t7: 3, open: 0, fa: "—", last: "3h", trend: [1,0,0,1,0,1,0,0,1,0,0,1,0,1], health: "active", enabled: true },
-  { id: "general", icon: "💬", name: "General", ar: "عام", kind: "Q&A", type: "system", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "—", t7: 41, open: 6, fa: "3.1h", last: "12m", trend: [3,5,4,6,8,5,7,6,9,7,8,10,9,11], health: "active", enabled: true },
-  { id: "showcase", icon: "🚀", name: "Showcase", ar: "مشاريعي", kind: "Feed", type: "system", access: "open", post: "Signed-in", reply: "Signed-in", approval: true, pinned: "Weekly challenge", t7: 17, open: 0, fa: "—", last: "1h", trend: [1,2,1,3,2,2,4,3,2,5,3,4,6,5], health: "active", enabled: true },
+  { id: "announcements", icon: "megaphone", name: "Announcements", ar: "الإعلانات", kind: "Feed", type: "system", access: "staff", post: "Staff only", reply: "All", approval: false, pinned: "Community rules 👋", t7: 3, open: 0, fa: "—", last: "3h", trend: [1,0,0,1,0,1,0,0,1,0,0,1,0,1], health: "active", enabled: true },
+  { id: "general", icon: "message", name: "General", ar: "عام", kind: "Q&A", type: "system", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "—", t7: 41, open: 6, fa: "3.1h", last: "12m", trend: [3,5,4,6,8,5,7,6,9,7,8,10,9,11], health: "active", enabled: true },
+  { id: "showcase", icon: "rocket", name: "Showcase", ar: "مشاريعي", kind: "Feed", type: "system", access: "open", post: "Signed-in", reply: "Signed-in", approval: true, pinned: "Weekly challenge", t7: 17, open: 0, fa: "—", last: "1h", trend: [1,2,1,3,2,2,4,3,2,5,3,4,6,5], health: "active", enabled: true },
   { id: "nextjs", icon: "NX", name: "Next.js من الصفر", ar: "", kind: "Q&A", type: "course", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "Search before asking", t7: 64, open: 4, fa: "4.8h", last: "25m", trend: [6,8,7,9,10,8,11,12,9,13,11,14,12,15], health: "active", enabled: true },
   { id: "react", icon: "RE", name: "React بالعربي", ar: "", kind: "Q&A", type: "course", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "—", t7: 38, open: 2, fa: "6.2h", last: "55m", trend: [5,4,6,5,7,6,5,8,6,7,6,8,7,9], health: "active", enabled: true },
   { id: "node", icon: "ND", name: "Node.js Backend", ar: "", kind: "Q&A", type: "course", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "—", t7: 12, open: 1, fa: "9.5h", last: "2h", trend: [2,1,2,3,1,2,2,1,3,2,2,1,2,3], health: "quiet", enabled: true },
@@ -328,7 +368,7 @@ let settings = { enabled: true, promise: true, promiseH: 24, defaultAccess: "ope
 let tab = "followups";
 
 /* ── Tabs ────────────────────────────────────────────────────────────── */
-const TABS = [["followups","Follow-ups <span class='bd' id='fu-bd'></span>"],["challenges","⚔ Challenges"],["channels","Channels"],["announce","Announcements"],["settings","Settings"]];
+const TABS = [["followups","Follow-ups <span class='bd' id='fu-bd'></span>"],["challenges",`${I("swords", 14)} Challenges`],["channels","Channels"],["announce","Announcements"],["settings","Settings"]];
 function setTab(t) { tab = t; render(); window.scrollTo({top:0}); }
 function render() {
   document.getElementById("tabs").innerHTML = TABS.map(([k,l]) => `<button class="${tab===k?"on":""}" onclick="setTab('${k}')">${l}</button>`).join("");
@@ -427,9 +467,9 @@ let picked = new Set();
 const CH_STATUS = { live: ["g", "● Live"], scheduled: ["b", "◷ Scheduled"], draft: ["", "✎ Draft"], ended: ["k", "✓ Ended"] };
 function challengePreview(c) {
   return `<div class="ch-prev">
-    <div class="cp-hd"><b>⚔ تحدي الأسبوع</b><span class="chip y" style="font-family:Cairo">من التيم</span></div>
+    <div class="cp-hd"><span class="cp-big">${I("swords", 28)}</span><div style="flex:1"><b>تحدي الأسبوع</b><div style="font:700 12px Space Grotesk;opacity:.9">⏱ 3d 14h left</div></div></div>
     <p><b>${c.title}</b> — ${c.brief || "…"}</p>
-    <div class="cp-prize">🎁 +${c.pts} XP لكل مشاركة · ميداليات للمراكز ١–٥ 🥇🥈🥉</div>
+    <div class="cp-prize">${I("gift", 14)} +${c.pts} XP لكل مشاركة · ميداليات للمراكز ١–٥</div>
     <div class="cp-cd"><span>3d</span><span>14h</span><span>22m</span></div>
     <span class="btn sm accent" style="font-family:Cairo">شارك مشروعك ←</span>
   </div>`;
@@ -439,7 +479,7 @@ function challengesView() {
   return `
   <div class="impact rel" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px">
     <span><b>Manual for now.</b> One live challenge per week (Sat → Fri), shown on /community and in the right rail. Entries are posts in <span class="ar">مشاريعي</span>.</span>
-    <button class="btn sm" disabled style="opacity:.55;cursor:not-allowed">✨ Draft with AI from a course <span class="chip">Phase 2</span></button>
+    <button class="btn sm" disabled style="opacity:.55;cursor:not-allowed">${I("sparkles", 14)} Draft with AI from a course <span class="chip">Phase 2</span></button>
     <span class="note" style="top:-14px;right:14px">AI drafts from course content later — same form</span>
   </div>
   <div class="grid g2" style="margin-bottom:20px">
@@ -448,14 +488,14 @@ function challengesView() {
       <div class="bd">
         <div class="ar" dir="rtl" style="font-size:20px;font-weight:900;text-align:right">${live.title}</div>
         <div class="ar muted" dir="rtl" style="text-align:right;margin-top:4px;font-size:13px;line-height:1.7">${live.brief}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><span class="chip b">🎓 ${live.course}</span><span class="chip">🚀 <span class="ar">مشاريعي</span></span><span class="chip y">+${live.pts} pts</span><span class="chip">🏆 Top ${live.winners}</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><span class="chip b">${I("graduation", 12)} ${live.course}</span><span class="chip">${I("rocket", 12)} <span class="ar">مشاريعي</span></span><span class="chip y">+${live.pts} pts</span><span class="chip">🏆 Top ${live.winners}</span></div>
         <div class="grid g3" style="margin-top:16px;gap:12px">
           ${kpi("Submissions", live.subs, "posts in Showcase")}
           ${kpi("Participants", live.people, "unique learners")}
           ${kpi("Ends in", live.ends, "auto-closes Fri 23:59")}
         </div>
         <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
-          <button class="btn primary" onclick="openSubmissions(1)">🏆 Review submissions</button>
+          <button class="btn primary" onclick="openSubmissions(1)">${I("trophy", 14)} Review submissions</button>
           <button class="btn" onclick="editChallenge(1)">Edit</button>
           <button class="btn danger" onclick="toast('Challenge ended early')">End early</button>
         </div>
@@ -492,13 +532,13 @@ function editChallenge(id) {
       <div class="fld"><label>Brief (Arabic)</label><textarea rows="3" dir="rtl" class="ar" placeholder="اشرح المطلوب في سطرين…">${c.brief}</textarea><div class="help">Say what to build, what counts, and where to post it.</div></div>
       <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
         <div class="fld"><label>Linked course (optional)</label><select class="ar">${courses.map(x => `<option ${x === c.course ? "selected" : ""}>${x}</option>`).join("")}</select><div class="help">Adds “from the course” link + upsell.</div></div>
-        <div class="fld"><label>Entries are posted in</label><select><option>🚀 مشاريعي (Showcase)</option></select><div class="help">Tagged with the challenge automatically.</div></div>
+        <div class="fld"><label>Entries are posted in</label><select><option>مشاريعي (Showcase)</option></select><div class="help">Tagged with the challenge automatically.</div></div>
       </div>
       <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
         <div class="fld"><label>Starts</label><input type="text" value="Sat, Nov 29 · 00:00" /></div>
         <div class="fld"><label>Ends</label><input type="text" value="Fri, Dec 5 · 23:59" /></div>
       </div>
-      <div class="fld"><label>Cover image (optional, Media Library)</label><div class="imgdrop" style="height:90px">🖼 Choose from Media Library</div></div>
+      <div class="fld"><label>Cover image (optional, Media Library)</label><div class="imgdrop" style="height:90px"><span>${I("image", 22)}<br>Choose from Media Library</span></div></div>
       <div class="sec-t">REWARD</div>
       <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
         <div class="fld"><label>Points for every entry</label><input type="text" value="${c.pts}" class="num" /><div class="help">XP for every entry</div></div>
@@ -521,7 +561,7 @@ function openSubmissions(id) {
   const rows = () => submissions.map((s, i) => `<div class="row">
       ${av(s.who)}<div class="t"><b class="ar">${s.t}</b><small class="ar">${s.who}</small></div>
       <span class="num muted" style="font-size:12px">▲ ${s.votes}</span>
-      <button class="btn sm ${picked.has(i) ? "accent" : ""}" onclick="togglePick(${i})">${picked.has(i) ? "🏆 Winner #" + ([...picked].indexOf(i) + 1) : "Pick"}</button>
+      <button class="btn sm ${picked.has(i) ? "accent" : ""}" onclick="togglePick(${i})">${picked.has(i) ? `${I("trophy", 12)} Winner #` + ([...picked].indexOf(i) + 1) : "Pick"}</button>
     </div>`).join("");
   document.getElementById("drawer").innerHTML = `
     <div class="dhd"><b>Submissions · <span class="ar">${c.title}</span></b><button class="btn sm" onclick="closeDrawer()">✕</button></div>
@@ -541,12 +581,12 @@ function openSubmissions(id) {
 
 /* ── Channels ────────────────────────────────────────────────────────── */
 function chName(c) {
-  const ic = c.type === "course" ? `<span class="ic c">${c.icon}</span>` : `<span class="ic">${c.icon}</span>`;
+  const ic = c.type === "course" ? `<span class="ic c">${c.icon}</span>` : `<span class="ic">${I(c.icon, 14)}</span>`;
   return `<span class="chn">${ic}<span><span class="${c.type==="course"?"ar":""}">${c.name}</span> ${c.ar ? `<span class="ar">${c.ar}</span>` : ""}</span></span>`;
 }
 function accessChip(a) {
-  if (a === "staff") return `<span class="access staff">🛡 Staff posts only</span>`;
-  const x = ACCESS[a]; return `<span class="access ${a}">${x.icon} ${x.label}</span>`;
+  if (a === "staff") return `<span class="access staff">${I("shield", 13)} Staff posts only</span>`;
+  const x = ACCESS[a]; return `<span class="access ${a}">${I(x.icon, 13)} ${x.label}</span>`;
 }
 function channelsView() {
   const sys = channels.filter(c => c.type === "system"), crs = channels.filter(c => c.type === "course");
@@ -554,7 +594,7 @@ function channelsView() {
       <td class="handle">⋮⋮</td>
       <td>${chName(c)}</td>
       <td><span class="chip ${c.kind==="Q&A"?"b":"y"}">${c.kind}</span></td>
-      <td>${c.type==="course" && c.access!=="staff" ? `<select class="sel" style="box-shadow:none;padding:3px 6px;font-size:12px" onchange="setAccess('${c.id}',this.value)">${Object.entries(ACCESS).map(([k,v]) => `<option value="${k}" ${c.access===k?"selected":""}>${v.icon} ${v.label}</option>`).join("")}</select>` : accessChip(c.access)}</td>
+      <td>${c.type==="course" && c.access!=="staff" ? `<select class="sel" style="box-shadow:none;padding:3px 6px;font-size:12px" onchange="setAccess('${c.id}',this.value)">${Object.entries(ACCESS).map(([k,v]) => `<option value="${k}" ${c.access===k?"selected":""}>${v.label}</option>`).join("")}</select>` : accessChip(c.access)}</td>
       <td class="muted">${c.post}</td>
       <td class="muted ar">${c.pinned}</td>
       <td><button class="toggle ${c.enabled?"on":""}" onclick="this.classList.toggle('on')"></button></td>
@@ -572,7 +612,7 @@ function channelsView() {
   </div>
   <div class="card rel">
     <div class="hd"><div><b>Course channels</b> <small>· one per published course, created automatically · holds the course's lesson discussions</small></div>
-      <span class="muted" style="font-size:12px">New courses start as: <b>${ACCESS[settings.defaultAccess].icon} ${ACCESS[settings.defaultAccess].label}</b></span></div>
+      <span class="muted" style="font-size:12px">New courses start as: <b>${ACCESS[settings.defaultAccess].label}</b></span></div>
     <table>${head}<tbody>${rows(crs)}</tbody></table>
     <span class="note" style="bottom:-12px;left:120px">Access change = instant · logged in audit log</span>
   </div>`;
@@ -585,7 +625,7 @@ function setAccess(id, a) {
   render();
 }
 function editChannel(id) {
-  const c = id === "new" ? { id: "new", icon: "💡", name: "", ar: "", kind: "Q&A", type: "system", access: "open", approval: false, pinned: "—" } : channels.find(x => x.id === id);
+  const c = id === "new" ? { id: "new", icon: "bulb", name: "", ar: "", kind: "Q&A", type: "system", access: "open", approval: false, pinned: "—" } : channels.find(x => x.id === id);
   const isCourse = c.type === "course";
   document.getElementById("drawer").innerHTML = `
     <div class="dhd"><b>${id === "new" ? "New channel" : "Edit channel"}</b><button class="btn sm" onclick="closeDrawer()">✕</button></div>
@@ -597,7 +637,7 @@ function editChannel(id) {
       <div class="fld"><label>Kind</label><select><option ${c.kind==="Q&A"?"selected":""}>Q&A — questions have Open / Answered, land in the admin Open queue</option><option ${c.kind==="Feed"?"selected":""}>Feed — posts, no answer state, not in the queue</option></select></div>`}
       <div class="sec-t">ACCESS</div>
       <div class="radio-card" id="acc">
-        ${Object.entries(ACCESS).map(([k,v]) => `<label class="${c.access===k?"on":""}" onclick="this.parentElement.querySelectorAll('label').forEach(l=>l.classList.remove('on'));this.classList.add('on')"><input type="radio" name="acc" ${c.access===k?"checked":""} ${!isCourse && k==="members" ? "disabled" : ""}/><span><b>${v.icon} ${v.label}${k==="open"?" <span class='chip g' style='margin-left:4px'>Default</span>":""}</b><small>${v.help}${!isCourse && k==="members" ? " (course channels only)" : ""}</small></span></label>`).join("")}
+        ${Object.entries(ACCESS).map(([k,v]) => `<label class="${c.access===k?"on":""}" onclick="this.parentElement.querySelectorAll('label').forEach(l=>l.classList.remove('on'));this.classList.add('on')"><input type="radio" name="acc" ${c.access===k?"checked":""} ${!isCourse && k==="members" ? "disabled" : ""}/><span><b>${I(v.icon, 14)} ${v.label}${k==="open"?" <span class='chip g' style='margin-left:4px'>Default</span>":""}</b><small>${v.help}${!isCourse && k==="members" ? " (course channels only)" : ""}</small></span></label>`).join("")}
       </div>
       ${isCourse ? `<div class="help muted" style="font-size:11px;margin-top:6px">Affects ${c.t7 ? "~" + Math.round(c.t7 * 9) : 0} learners who posted here this month. Existing threads stay visible.</div>` : ""}
       <div class="sec-t">POSTING</div>
@@ -624,7 +664,7 @@ function announce() {
       <div class="bd">
         <div class="fld"><label>Title (Arabic)</label><input type="text" dir="rtl" class="ar" value="🎉 كورس TypeScript للمحترفين نزل!" /></div>
         <div class="fld"><label>Body (Arabic)</label><textarea rows="4" dir="rtl" class="ar">٤٢ درس من الـ basics لحد generics. متاح للمشتركين من النهارده.</textarea></div>
-        <div class="fld"><label>Image (one, from Media Library)</label><div class="imgdrop">🖼 Choose from Media Library<br><span style="font-weight:600">1200×630 · jpg/png/webp</span></div></div>
+        <div class="fld"><label>Image (one, from Media Library)</label><div class="imgdrop"><span>${I("image", 22)}<br>Choose from Media Library<br><span style="font-weight:600">1200×630 · jpg/png/webp</span></span></div></div>
         <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
           <div class="fld"><label>CTA label</label><input type="text" dir="rtl" class="ar" value="شوف الكورس" /></div>
           <div class="fld"><label>CTA link</label><input type="text" value="/courses/typescript-pro" /></div>
@@ -670,7 +710,7 @@ function settingsView() {
         <div class="hd"><b>Access & posting</b></div>
         <div class="bd">
           <div class="fld" style="margin-top:4px"><label>New course channels start as</label>
-            <select onchange="settings.defaultAccess=this.value">${Object.entries(ACCESS).map(([k,v]) => `<option value="${k}" ${settings.defaultAccess===k?"selected":""}>${v.icon} ${v.label}</option>`).join("")}</select>
+            <select onchange="settings.defaultAccess=this.value">${Object.entries(ACCESS).map(([k,v]) => `<option value="${k}" ${settings.defaultAccess===k?"selected":""}>${v.label}</option>`).join("")}</select>
             <div class="help">Decided: open to all. You can still lock any single channel from Channels.</div></div>
           ${sw("freePost", "Free-course learners can post", "Off = they can read and vote only.", ` <span class="chip y">Open Q5</span>`)}
           ${sw("annReplies", "Learners can reply to announcements", "Off = reactions only.", ` <span class="chip y">Open Q3</span>`)}
