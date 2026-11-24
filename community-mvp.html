@@ -575,6 +575,46 @@
   body.shake #feed, body.shake #qpage, body.shake header.site { animation: shake .5s ease-in-out .3s; }
   @keyframes shake { 20% { transform: translate(-6px, 3px); } 40% { transform: translate(6px, -3px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -1px); } }
 
+  /* ── Celebration share button ─────────────────────────────────────── */
+  .cel-share { background: var(--accent) !important; color: #000 !important; }
+  .cel-share svg { flex: none; }
+
+  /* ── Public badge page ─────────────────────────────────────────────── */
+  body.public header.site { display: none; }
+  #badgepage { min-height: 100vh; background-color: var(--background); background-image: radial-gradient(color-mix(in srgb, var(--foreground) 14%, transparent) 1.2px, transparent 1.2px); background-size: 22px 22px; }
+  .bp { max-width: 620px; margin: 0 auto; padding: 22px 18px 48px; }
+  .bp-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .bp-top img { height: 40px; } .bp-top .w { display: none; } .dark .bp-top .b { display: none; } .dark .bp-top .w { display: block; }
+  .bp-card { background: var(--card); border: 3px solid var(--border); box-shadow: 10px 8px 0 0 #000; overflow: hidden; animation: bpIn .5s cubic-bezier(.2,1.3,.4,1); }
+  @keyframes bpIn { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+  .bp-band { background: var(--inverse); color: var(--accent); font-size: 12px; font-weight: 900; letter-spacing: .06em; text-align: center; padding: 8px; border-bottom: 3px solid var(--border); }
+  .bp-stage { position: relative; height: 300px; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--ray, #FFD23F) 22%, transparent), transparent 62%); border-bottom: 3px solid var(--border); }
+  .bp.c-s { --ray: #A78BFA; } .bp.c-splus { --ray: #FFD23F; } .bp.c-gold { --ray: #FFD23F; } .bp.c-silver { --ray: #94A3B8; } .bp.c-bronze { --ray: #EBA56B; } .bp.c-honor { --ray: #60A5FA; }
+  .bp.c-splus .bp-stage { background-color: #141414; }
+  .bp-rays { position: absolute; width: 760px; height: 760px; left: 50%; top: 50%; margin: -380px 0 0 -380px;
+    background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--ray, #FFD23F) 40%, transparent) 0 8deg, transparent 8deg 20deg);
+    -webkit-mask: radial-gradient(circle, #000 0 18%, transparent 58%); mask: radial-gradient(circle, #000 0 18%, transparent 58%); animation: spin 26s linear infinite; }
+  .bp-badge { position: relative; z-index: 2; animation: float 3.4s ease-in-out infinite; }
+  .bp-badge .bdg { filter: drop-shadow(8px 6px 0 #000) drop-shadow(0 0 18px color-mix(in srgb, var(--ray, #FFD23F) 70%, transparent)); animation: bpGlow 2.6s ease-in-out infinite; }
+  @keyframes bpGlow { 50% { filter: drop-shadow(8px 6px 0 #000) drop-shadow(0 0 34px var(--ray, #FFD23F)); } }
+  .bp-shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 38%, rgba(255,255,255,.75) 50%, transparent 62%); background-size: 260% 100%; mix-blend-mode: overlay;
+    -webkit-mask: radial-gradient(ellipse 46% 50% at 50% 50%, #000 70%, transparent 72%); mask: radial-gradient(ellipse 46% 50% at 50% 50%, #000 70%, transparent 72%); animation: bpShine 3.2s ease-in-out infinite; }
+  @keyframes bpShine { 0% { background-position: 130% 0; } 55%, 100% { background-position: -130% 0; } }
+  .tw { position: absolute; width: 14px; height: 14px; z-index: 1; transform: scale(var(--s)); animation: tw 2.4s ease-in-out infinite; }
+  .tw::before, .tw::after { content: ""; position: absolute; left: 50%; top: 50%; background: var(--ray, #FFD23F); transform: translate(-50%, -50%); }
+  .tw::before { width: 3px; height: 14px; } .tw::after { width: 14px; height: 3px; }
+  .bp.c-splus .tw::before, .bp.c-splus .tw::after { background: #FFD23F; }
+  @keyframes tw { 0%,100% { opacity: 0; transform: scale(calc(var(--s) * .4)) rotate(0); } 50% { opacity: 1; transform: scale(var(--s)) rotate(45deg); } }
+  .bp-body { padding: 22px 24px 24px; text-align: center; }
+  .bp-who { display: inline-flex; align-items: center; gap: 10px; text-align: start; }
+  .bp-who b { display: block; font-size: 15px; font-weight: 900; } .bp-who small { font-size: 12px; font-weight: 700; color: var(--muted-fg); }
+  .bp-body h1 { margin: 14px 0 10px; font-size: 32px; font-weight: 900; line-height: 1.25; }
+  .bp-chips { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .bp-body p { margin: 14px auto 0; max-width: 380px; font-size: 14px; font-weight: 600; color: var(--muted-fg); line-height: 1.8; }
+  .bp-cta { display: flex; gap: 8px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+  .bp-copy { padding: 10px 12px; }
+  .bp-url { text-align: center; margin-top: 16px; font-size: 12px; font-weight: 700; color: var(--muted-fg); direction: ltr; }
+
   /* ── Badges gallery (debug) ────────────────────────────────────────── */
   #gallery .box { width: min(980px, 100%); }
   .tier-legend { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
@@ -698,6 +738,7 @@
 <!-- ═════════ FULL QUESTION PAGE (SEO) ═════════ -->
 <main class="container qpage" id="qpage" hidden></main>
 <main class="container" id="lbpage" hidden></main>
+<main id="badgepage" hidden></main>
 
 <!-- Drawer (quick peek from the feed) -->
 <div class="overlay" id="overlay" onclick="closeThread()"></div>
@@ -764,18 +805,18 @@ const BADGES = {
   first_a:    { tier: "bronze", icon: "answer", name: "أول إجابة",       how: "جاوب على أول سؤال", xp: 10 },
   first_show: { tier: "bronze", icon: "rocket", name: "أول مشروع",       how: "انشر أول مشروع في مشاريعي", xp: 10 },
   curious:    { tier: "silver", icon: "book",   name: "شغوف بالتعلّم",    how: "٢٥ سؤال عليهم أصوات، في ١٠ أيام مختلفة", goal: 25, have: 18, xp: 50 },
-  accepted:   { tier: "silver", icon: "seal",   name: "إجابة معتمدة",    how: "إجابتك اتختارت كالإجابة الصح — بتتكرر ×N", xp: 15 },
+  accepted:   { tier: "silver", icon: "seal",   name: "إجابة معتمدة",    how: "إجابتك اتختارت كالإجابة الصح — وبتتكرر", xp: 15 },
   streak7:    { tier: "silver", icon: "flame",  name: "ستريك ٧ أيام",    how: "حافظت على الستريك ٧ أيام", xp: 30, existing: true },
   community_star: { tier: "silver", icon: "star", name: "نجم المجتمع",   how: "١٠ تصويتات مفيدة في الأسئلة والأجوبة", goal: 10, have: 7, xp: 20, existing: true },
   pillar:     { tier: "gold",   icon: "heart",  name: "سند المجتمع",     how: "١٠٠ إجابة عليها صوت واحد على الأقل", goal: 100, have: 23, xp: 150 },
   xp10k:      { tier: "gold",   icon: "zap",    name: "١٠K XP",          how: "اجمع ١٠٬٠٠٠ XP", goal: 10000, have: 4120, xp: 0 },
-  week_top:   { tier: "gold",   icon: "star",   name: "نجم الأسبوع",     how: "الأعلى XP في الأسبوع — بتتكرر ×N", xp: 100 },
+  week_top:   { tier: "gold",   icon: "star",   name: "نجم الأسبوع",     how: "الأعلى XP في الأسبوع — وبتتكرر", xp: 100 },
   ch1:        { tier: "gold",   medal: 1, name: "المركز الأول في التحدي",  how: "أحسن مشروع في تحدي الأسبوع", xp: 200 },
   ch2:        { tier: "silver", medal: 2, name: "المركز التاني في التحدي", how: "تاني أحسن مشروع", xp: 150 },
   ch3:        { tier: "bronze", medal: 3, name: "المركز التالت في التحدي", how: "تالت أحسن مشروع", xp: 100 },
   ch4:        { tier: "honor",  medal: 4, name: "المركز الرابع في التحدي", how: "رابع أحسن مشروع", xp: 60 },
   ch5:        { tier: "honor",  medal: 5, name: "المركز الخامس في التحدي", how: "خامس أحسن مشروع", xp: 40 },
-  month_top:  { tier: "s",      icon: "calendar", name: "نجم الشهر",      how: "الأعلى XP في الشهر — بتتكرر ×N", xp: 300 },
+  month_top:  { tier: "s",      icon: "calendar", name: "نجم الشهر",      how: "الأعلى XP في الشهر — وبتتكرر", xp: 300 },
   all_top:    { tier: "splus",  icon: "crown",  name: "الأعلى XP",        how: "الأعلى XP في المجتمع كله — شخص واحد بس", xp: 0 },
 };
 const USERS = {
@@ -982,7 +1023,7 @@ function celebrate(id) {
       <p>${b.how}</p>
       ${b.xp ? `<div class="xpcount"><span class="latin" id="xpn">+0</span> XP</div>` : ""}
       <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
-        <button class="btn sm" onclick="toast('🔗 اتنسخ لينك الشارة','')">🔗 شارك</button>
+        <button class="btn sm cel-share" onclick="shareBadge('${id}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg> شارك الشارة</button>
         <button class="btn sm primary" onclick="closeCelebrate()">تمام 💪</button>
       </div>
     </div>`;
@@ -1007,7 +1048,7 @@ function openGallery() {
             <div class="g-t"><b>${b.name}</b><small>${b.how}</small>
               <div class="g-meta">${b.existing ? `<span class="tag k">موجودة في المنصة</span>` : ""}${n ? `<span class="tag g">✓ معاك${n > 1 ? ` ×${n}` : ""}</span>` : b.goal ? `<span class="tag latin">${(b.have).toLocaleString("en")}/${b.goal.toLocaleString("en")}</span>` : `<span class="tag">🔒</span>`}${b.xp ? `<span class="tag y latin">+${b.xp} XP</span>` : ""}</div>
             </div>
-            <button class="btn xs dark" onclick="celebrate('${id}')">▶ جرّب</button>
+            <div style="display:grid;gap:4px"><button class="btn xs dark" onclick="celebrate('${id}')">▶ جرّب</button><button class="btn xs" onclick="document.getElementById('gallery').classList.remove('open');go('#/b/${id}')">صفحة الشارة</button></div>
           </div>`; }).join("")}</div></div>`;
     }).join("")}`;
   document.getElementById("gallery").classList.add("open");
@@ -1600,12 +1641,56 @@ function renderLeaderboard() {
   </div>`;
 }
 
+/* ═══════════════════════ Public badge page (share link) ═══════════════════════ */
+const SHARE_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>`;
+const badgeUrl = (id) => `yehia.tech/community/u/yasser/badges/${id}`;
+function shareBadge(id) {
+  closeCelebrate();
+  try { navigator.clipboard?.writeText("https://" + badgeUrl(id)); } catch (e) {}
+  go("#/b/" + id);
+  toast("🔗 اتنسخ اللينك — دي الصفحة اللي هتظهر لأي حد يفتحه", "");
+}
+function renderBadgePage(id) {
+  const b = BADGES[id]; if (!b) { go("#/"); return; }
+  const T = TIERS[b.tier], n = ME.badges[id] || 1;
+  const twinkles = Array.from({ length: 14 }, (_, i) => `<i class="tw" style="top:${10 + (i * 37) % 80}%;left:${6 + (i * 53) % 88}%;animation-delay:${(i % 7) * .35}s;--s:${.6 + (i % 4) * .25}"></i>`).join("");
+  document.getElementById("badgepage").innerHTML = `
+  <div class="bp c-${b.tier}">
+    <header class="bp-top">
+      <a href="#/" onclick="event.preventDefault();go('#/')"><img class="b" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijc5My45MiA1MjAuMzEgMTM0My40MiAxNDYwLjM3Ij48ZGVmcz48c3R5bGU+LmNscy0xe3N0cm9rZTojZmZmO3N0cm9rZS1taXRlcmxpbWl0OjEwO308L3N0eWxlPjwvZGVmcz48ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIj48cG9seWdvbiBwb2ludHM9IjIwMzcuMzQgNjIwLjMxIDE5OTYuMDEgNjkwLjM0IDE5NTQuNjkgNzYwLjM3IDE5MTMuMzkgODMwLjM3IDE4NzIuMDUgOTAwLjM5IDE4MzAuNzQgOTcwLjQyIDE3ODkuNCAxMDQwLjQ1IDE3NDguMSAxMTEwLjQ1IDE3MDYuNzYgMTE4MC40OCAxNjY1LjQ1IDEyNTAuNTEgMTQwNS4wMSAxMjUwLjUxIDEzNzQuNDMgMTIwMi4zNyAxMzc0LjQzIDEyMDIuMzQgMTM2MC41NSAxMTgwLjQ4IDEzMTYuMTEgMTExMC40NSAxMjcxLjY3IDEwNDAuNDUgMTE4Mi43NSA5MDAuMzkgMTAxOS44NCA5MDAuMzkgMTA2NC4yNyA5NzAuNDIgMTEwOC43NCAxMDQwLjQ1IDExNTMuMTcgMTExMC40NSAxMjg2LjU2IDEzMjAuNTQgMTI5NS45NyAxMzM1LjM3IDEzMzEgMTM5MC41NCAxMzM3LjMzIDE0MDAuNTYgMTM3NS40MyAxNDYwLjU3IDE0MTkuODkgMTUzMC42IDE0MjAuMTIgMTUzMC45MyAxNDYxLjQ4IDE1OTYuMTIgMTQ1OC44NSAxNjAwLjYgMTQyMi4yNSAxNjYyLjYgMTQxNy41MiAxNjcwLjYzIDEzODYuNjQgMTcyMi45NSAxMzc2LjE4IDE3NDAuNjUgMTMzNC44NyAxODEwLjY4IDEyOTMuNTYgMTg4MC42OCA5NzQuMTMgMTg4MC42OCAxMDE1LjQ0IDE4MTAuNjggMTA1Ni43NyAxNzQwLjY1IDEwOTguMTEgMTY3MC42MyAxMTM5LjQyIDE2MDAuNiAxMTgwLjczIDE1MzAuNiAxMjIxLjEgMTQ2Mi4yIDEyNjIuNDkgMTUyNy4zOSAxMjYwLjU4IDE1MzAuNiAxMjE5LjI3IDE2MDAuNiAxMTc3Ljk2IDE2NzAuNjMgMTEzNi42MyAxNzQwLjY1IDEwOTUuMzIgMTgxMC42OCAxMjU1LjAyIDE4MTAuNjggMTI5Ni4zMyAxNzQwLjY1IDEzMzcuNjYgMTY3MC42MyAxMzQ1LjI0IDE2NTcuNzYgMTM3OSAxNjAwLjYgMTM4MC44NSAxNTk3LjQxIDEzMzguNDQgMTUzMC42IDEyOTguMSAxNDY3LjA0IDEyOTMuOTggMTQ2MC41NyAxMjU2LjcxIDE0MDEuODYgMTI0OS41NCAxMzkwLjU0IDEyMDUuMDggMTMyMC41NCAxMTYwLjY0IDEyNTAuNTEgMTA3MS43MiAxMTEwLjQ1IDEwMjcuMjggMTA0MC40NSA5MzguMzUgOTAwLjM5IDg5My45MiA4MzAuMzcgMTIxOS43NyA4MzAuMzcgMTI2NC4yIDkwMC4zOSAxMzUzLjEzIDEwNDAuNDUgMTM5Ny41NyAxMTEwLjQ1IDE0MTMuNyAxMTM1Ljg1IDE0NDIuMDMgMTE4MC40OCAxNjI2LjkxIDExODAuNDggMTY2OC4yNCAxMTEwLjQ1IDE3MDkuNTUgMTA0MC40NSAxNzUwLjg2IDk3MC40MiAxODMzLjU0IDgzMC4zNyAxNjczLjgzIDgzMC4zNyAxNTkxLjE2IDk3MC40MiAxNTQ5Ljg1IDEwNDAuNDUgMTQ3MCAxMDQwLjQ1IDE1MTEuMzEgOTcwLjQyIDE1NTIuNjUgOTAwLjM5IDE1OTMuOTYgODMwLjM3IDE2MzUuMjYgNzYwLjM3IDE4NzQuODUgNzYwLjM3IDE5MTYuMTUgNjkwLjM0IDE2NzYuNiA2OTAuMzQgMTcxNy45NCA2MjAuMzEgMjAzNy4zNCA2MjAuMzEiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNTMxLDE0NTQuMThhNTQuMTQsNTQuMTQsMCwwLDEtLjM2LDYuMzksNTguNjQsNTguNjQsMCwwLDEtMTE2LjU3LDAsNTQuMTQsNTQuMTQsMCwwLDEtLjM2LTYuMzksNTguNjcsNTguNjcsMCwwLDEsODMuMTItNTMuMjksNTEuNDcsNTEuNDcsMCwwLDEsNS40NSwyLjg3LDU4LjUsNTguNSwwLDAsMSwyOC40NCw0NC44QTUyLjQ4LDUyLjQ4LDAsMCwxLDE1MzEsMTQ1NC4xOFoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNjA4LjE4LDEzMjMuNjZhNTguNjMsNTguNjMsMCwxLDEtMTE3LjI2LDBjMC0xLjA1LDAtMi4xLjA4LTMuMTJhNTguNjMsNTguNjMsMCwwLDEsMTE3LjA5LDBDMTYwOC4xNSwxMzIxLjU2LDE2MDguMTgsMTMyMi42MSwxNjA4LjE4LDEzMjMuNjZaIi8+PC9nPjwvc3ZnPg==" alt="يحيى تك" /><img class="w" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijc5My45MiA1NDAuMDkgMTM0My40MiAxNDYwLjM4Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2ZmZjt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzEiIGRhdGEtbmFtZT0iTGF5ZXIgMSI+PHBvbHlnb24gY2xhc3M9ImNscy0xIiBwb2ludHM9IjIwMzcuMzQgNjQwLjA5IDE5OTYuMDEgNzEwLjEyIDE5NTQuNjkgNzgwLjE1IDE5MTMuMzkgODUwLjE1IDE4NzIuMDUgOTIwLjE4IDE4MzAuNzQgOTkwLjIxIDE3ODkuNCAxMDYwLjIzIDE3NDguMSAxMTMwLjI0IDE3MDYuNzYgMTIwMC4yNyAxNjY1LjQ1IDEyNzAuMjkgMTQwNS4wMSAxMjcwLjI5IDEzNzQuNDMgMTIyMi4xNSAxMzc0LjQzIDEyMjIuMTIgMTM2MC41NSAxMjAwLjI3IDEzMTYuMTEgMTEzMC4yNCAxMjcxLjY3IDEwNjAuMjMgMTE4Mi43NSA5MjAuMTggMTAxOS44NCA5MjAuMTggMTA2NC4yNyA5OTAuMjEgMTEwOC43NCAxMDYwLjIzIDExNTMuMTcgMTEzMC4yNCAxMjg2LjU2IDEzNDAuMzIgMTI5NS45NyAxMzU1LjE1IDEzMzEgMTQxMC4zMiAxMzM3LjMzIDE0MjAuMzQgMTM3NS40MyAxNDgwLjM1IDE0MTkuODkgMTU1MC4zOCAxNDIwLjEyIDE1NTAuNzEgMTQ2MS40OCAxNjE1LjkgMTQ1OC44NSAxNjIwLjM4IDE0MjIuMjUgMTY4Mi4zOSAxNDE3LjUyIDE2OTAuNDEgMTM4Ni42NCAxNzQyLjczIDEzNzYuMTggMTc2MC40NCAxMzM0Ljg3IDE4MzAuNDcgMTI5My41NiAxOTAwLjQ3IDk3NC4xMyAxOTAwLjQ3IDEwMTUuNDQgMTgzMC40NyAxMDU2Ljc3IDE3NjAuNDQgMTA5OC4xMSAxNjkwLjQxIDExMzkuNDIgMTYyMC4zOCAxMTgwLjczIDE1NTAuMzggMTIyMS4xIDE0ODEuOTggMTI2Mi40OSAxNTQ3LjE3IDEyNjAuNTggMTU1MC4zOCAxMjE5LjI3IDE2MjAuMzggMTE3Ny45NiAxNjkwLjQxIDExMzYuNjMgMTc2MC40NCAxMDk1LjMyIDE4MzAuNDcgMTI1NS4wMiAxODMwLjQ3IDEyOTYuMzMgMTc2MC40NCAxMzM3LjY2IDE2OTAuNDEgMTM0NS4yNCAxNjc3LjU0IDEzNzkgMTYyMC4zOCAxMzgwLjg1IDE2MTcuMiAxMzM4LjQ0IDE1NTAuMzggMTI5OC4xIDE0ODYuODMgMTI5My45OCAxNDgwLjM1IDEyNTYuNzEgMTQyMS42NCAxMjQ5LjU0IDE0MTAuMzIgMTIwNS4wOCAxMzQwLjMyIDExNjAuNjQgMTI3MC4yOSAxMDcxLjcyIDExMzAuMjQgMTAyNy4yOCAxMDYwLjIzIDkzOC4zNSA5MjAuMTggODkzLjkyIDg1MC4xNSAxMjE5Ljc3IDg1MC4xNSAxMjY0LjIgOTIwLjE4IDEzNTMuMTMgMTA2MC4yMyAxMzk3LjU3IDExMzAuMjQgMTQxMy43IDExNTUuNjQgMTQ0Mi4wMyAxMjAwLjI3IDE2MjYuOTEgMTIwMC4yNyAxNjY4LjI0IDExMzAuMjQgMTcwOS41NSAxMDYwLjIzIDE3NTAuODYgOTkwLjIxIDE4MzMuNTQgODUwLjE1IDE2NzMuODMgODUwLjE1IDE1OTEuMTYgOTkwLjIxIDE1NDkuODUgMTA2MC4yMyAxNDcwIDEwNjAuMjMgMTUxMS4zMSA5OTAuMjEgMTU1Mi42NSA5MjAuMTggMTU5My45NiA4NTAuMTUgMTYzNS4yNiA3ODAuMTUgMTg3NC44NSA3ODAuMTUgMTkxNi4xNSA3MTAuMTIgMTY3Ni42IDcxMC4xMiAxNzE3Ljk0IDY0MC4wOSAyMDM3LjM0IDY0MC4wOSIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE1MzEsMTQ3NGE1NCw1NCwwLDAsMS0uMzYsNi4zOSw1OC42NCw1OC42NCwwLDAsMS0xMTYuNTcsMCw1NCw1NCwwLDAsMS0uMzYtNi4zOSw1OC42Nyw1OC42NywwLDAsMSw4My4xMi01My4yOSw1MS41NSw1MS41NSwwLDAsMSw1LjQ1LDIuODgsNTguNDYsNTguNDYsMCwwLDEsMjguNDQsNDQuNzlBNTIuNjEsNTIuNjEsMCwwLDEsMTUzMSwxNDc0WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE2MDguMTgsMTM0My40NWE1OC42Myw1OC42MywwLDEsMS0xMTcuMjYsMGMwLTEsMC0yLjEuMDgtMy4xM2E1OC42Myw1OC42MywwLDAsMSwxMTcuMDksMEMxNjA4LjE1LDEzNDEuMzUsMTYwOC4xOCwxMzQyLjQsMTYwOC4xOCwxMzQzLjQ1WiIvPjwvZz48L3N2Zz4=" alt="" /></a>
+      <button class="btn sm primary" onclick="go('#/')">انضم للمجتمع مجانًا</button>
+    </header>
+    <div class="bp-card">
+      <div class="bp-band">شارة من مجتمع يحيى تك</div>
+      <div class="bp-stage">
+        <div class="bp-rays"></div>${twinkles}
+        <div class="bp-badge">${badgeArt(id, 200)}<span class="bp-shine"></span></div>
+      </div>
+      <div class="bp-body">
+        <div class="bp-who"><span class="avw s40"><span class="av"><img src="${ME.img}" alt=""></span></span><span><b>${ME.name}</b><small>حصل على الشارة دي ${n > 1 ? `<span class="latin">×${n}</span> مرات` : ""}</small></span></div>
+        <h1>${b.name}</h1>
+        <div class="bp-chips"><span class="tierchip lbl ${b.tier}">${T.label}</span><span class="tag">${T.ar}</span><span class="tag">٢٥ نوفمبر ٢٠٢٦</span></div>
+        <p>${b.how}</p>
+        <div class="bp-cta">
+          <button class="btn primary" onclick="go('#/')">ابدأ واكسب شاراتك</button>
+          <button class="btn" onclick="openGallery()">كل الشارات</button>
+          <button class="btn bp-copy" title="انسخ اللينك" onclick="navigator.clipboard?.writeText('https://${badgeUrl(id)}');toast('🔗 اتنسخ اللينك','')">${SHARE_ICON}</button>
+        </div>
+      </div>
+    </div>
+    <div class="bp-url latin">${badgeUrl(id)}</div>
+  </div>`;
+}
+
 /* Router: #/ = feed, #/q/<id>-<slug> = full question page */
 let curRoute = location.hash || "#/";
 function go(path) { curRoute = path; try { history.pushState(null, "", path); } catch (e) {} route(); }
 window.addEventListener("popstate", () => { curRoute = location.hash || "#/"; route(); });
 function route() {
-  const m = curRoute.match(/^#\/q\/(\d+)/), lb = curRoute === "#/leaderboard";
+  const m = curRoute.match(/^#\/q\/(\d+)/), lb = curRoute === "#/leaderboard", bm = curRoute.match(/^#\/b\/(\w+)/);
+  document.body.classList.toggle("public", !!bm);
+  document.getElementById("badgepage").hidden = !bm;
+  if (bm) { document.getElementById("feed").hidden = document.getElementById("qpage").hidden = document.getElementById("lbpage").hidden = true; renderBadgePage(bm[1]); window.scrollTo({ top: 0 }); return; }
   document.getElementById("feed").hidden = !!m || lb;
   document.getElementById("qpage").hidden = !m;
   document.getElementById("lbpage").hidden = !lb;
