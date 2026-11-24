@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Admin · Community — mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --background: hsl(44 65% 94%); --foreground: hsl(0 0% 5%); --card: hsl(36 33% 97%);
+    --muted: hsl(0 0% 91%); --muted-fg: hsl(0 0% 38%); --primary: hsl(231 88% 57%);
+    --accent: hsl(48 96% 53%); --success: #16a34a; --danger: #dc2626; --streak: hsl(13 100% 55%);
+    --border: #000; --inverse: hsl(0 0% 5%); --inverse-fg: #fff; --sidebar: hsl(0 0% 98%);
+    --shadow-sm: 3px 2px 0 0 #000; --shadow: 6px 4px 0 0 #000; --shadow-lg: 8px 6px 0 0 #000;
+    --grid: hsl(0 0% 85%);
+  }
+  .dark {
+    --background: hsl(0 0% 14%); --foreground: hsl(0 0% 96%); --card: hsl(0 0% 17%);
+    --muted: hsl(0 0% 20%); --muted-fg: hsl(0 0% 65%); --primary: hsl(231 88% 64%);
+    --accent: hsl(48 96% 55%); --inverse: hsl(0 0% 12%); --sidebar: hsl(0 0% 12%); --grid: hsl(0 0% 26%);
+  }
+  * { box-sizing: border-box; border-radius: 0 !important; }
+  html, body { margin: 0; }
+  body { font-family: "Space Grotesk", "Cairo", system-ui, sans-serif; background: var(--background); color: var(--foreground); -webkit-font-smoothing: antialiased; }
+  .ar { font-family: "Cairo", sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ── Admin shell (mirrors components/shells/admin-*) ───────────────── */
+  .shell { display: grid; grid-template-columns: 232px minmax(0,1fr); min-height: 100vh; }
+  .env { grid-column: 1 / -1; background: var(--accent); border-bottom: 2px solid var(--border); font-size: 11px; font-weight: 700; padding: 3px 16px; letter-spacing: .08em; }
+  .side { background: var(--sidebar); border-right: 2px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 14px 14px; border-bottom: 2px solid var(--border); }
+  .brand .logo { width: 32px; height: 32px; background: var(--inverse); color: var(--accent); display: grid; place-items: center; font-weight: 700; border: 2px solid var(--border); }
+  .brand b { font-size: 14px; } .brand small { display: block; font-size: 10px; color: var(--muted-fg); font-weight: 700; letter-spacing: .1em; }
+  .nav { padding: 8px 0; flex: 1; }
+  .nav .sec { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--muted-fg); padding: 10px 14px 4px; }
+  .nav a { display: flex; align-items: center; gap: 8px; padding: 2px 14px; font-size: 13px; font-weight: 700; line-height: 22px; }
+  .nav a:hover { background: var(--primary); color: #fff; }
+  .nav a.on { background: var(--primary); color: #fff; }
+  .nav a .bd { margin-left: auto; font-size: 10px; background: var(--streak); color: #fff; padding: 0 5px; border: 1.5px solid #000; line-height: 15px; }
+  .nav a .nw { margin-left: auto; font-size: 9px; background: var(--accent); color: #000; padding: 0 4px; border: 1.5px solid #000; line-height: 14px; }
+  .side-foot { border-top: 2px solid var(--border); padding: 10px 14px; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+  .side-foot img { width: 28px; height: 28px; border: 2px solid var(--border); object-fit: cover; object-position: 50% 20%; }
+  main { padding: 20px 28px 80px; min-width: 0; }
+
+  /* ── Page header ──────────────────────────────────────────────────── */
+  .crumbs { font-size: 12px; font-weight: 700; color: var(--muted-fg); display: flex; gap: 6px; }
+  .ph { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 4px 0 16px; }
+  .ph h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
+  .ph p { margin: 4px 0 0; color: var(--muted-fg); font-size: 13px; font-weight: 500; }
+  .ph .act { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; border: 2px solid var(--border); padding: 1px 7px; background: var(--card); white-space: nowrap; }
+  .chip.live { background: var(--success); color: #fff; }
+  .chip.off { background: var(--danger); color: #fff; }
+  .chip.y { background: var(--accent); color: #000; }
+  .chip.b { background: var(--primary); color: #fff; }
+  .chip.k { background: var(--inverse); color: var(--inverse-fg); }
+  .chip.o { background: var(--streak); color: #fff; }
+  .chip.g { background: var(--success); color: #fff; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--border); background: var(--card); padding: 7px 12px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow-sm); transition: transform .08s, box-shadow .08s; white-space: nowrap; }
+  .btn:hover { transform: translate(-1px,-1px); box-shadow: var(--shadow); }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.accent { background: var(--accent); color: #000; }
+  .btn.danger { background: var(--danger); color: #fff; }
+  .btn.sm { padding: 3px 8px; font-size: 12px; }
+  .btn.ghost { box-shadow: none; background: transparent; }
+  select.sel { border: 2px solid var(--border); background: var(--card); padding: 6px 8px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow-sm); }
+
+  .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 20px; gap: 0; overflow-x: auto; }
+  .tabs button { border: 2px solid transparent; border-bottom: 0; background: transparent; padding: 8px 16px; font-weight: 700; font-size: 14px; margin-bottom: -2px; display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+  .tabs button.on { border-color: var(--border); background: var(--card); border-bottom: 2px solid var(--card); }
+  .tabs .bd { font-size: 10px; background: var(--streak); color: #fff; padding: 0 5px; border: 1.5px solid #000; }
+
+  .card { background: var(--card); border: 2px solid var(--border); box-shadow: var(--shadow); }
+  .card > .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 2px solid var(--border); }
+  .card > .hd b { font-size: 14px; }
+  .card > .hd small { font-size: 11px; color: var(--muted-fg); font-weight: 600; }
+  .card > .bd { padding: 14px; }
+  .grid { display: grid; gap: 18px; }
+  .g6 { grid-template-columns: repeat(6, minmax(0,1fr)); }
+  .g2 { grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); }
+  .g3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .g4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  @media (max-width: 1280px) { .g6 { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+  @media (max-width: 980px) { .g2, .g3 { grid-template-columns: 1fr; } .shell { grid-template-columns: 1fr; } .side { display: none; } }
+
+  /* KPI tiles */
+  .kpi { padding: 12px 14px; position: relative; }
+  .kpi .lb { font-size: 11px; font-weight: 700; color: var(--muted-fg); letter-spacing: .02em; min-height: 28px; }
+  .kpi .v { font-size: 30px; font-weight: 700; line-height: 1.1; margin-top: 4px; }
+  .kpi .v small { font-size: 14px; color: var(--muted-fg); }
+  .kpi .tg { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: 11px; font-weight: 700; color: var(--muted-fg); gap: 6px; }
+  .st { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 0 6px; border: 2px solid var(--border); }
+  .st.good { background: var(--success); color: #fff; }
+  .st.warn { background: var(--accent); color: #000; }
+  .st.bad { background: var(--danger); color: #fff; }
+  .delta { font-size: 11px; font-weight: 700; }
+
+  /* chart */
+  .chart { position: relative; }
+  .chart svg { width: 100%; height: 220px; display: block; overflow: visible; }
+  .chart .tip { position: absolute; pointer-events: none; background: var(--inverse); color: var(--inverse-fg); border: 2px solid #000; padding: 5px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; display: none; transform: translate(-50%, -110%); box-shadow: var(--shadow-sm); }
+  .seg { display: flex; border: 2px solid var(--border); }
+  .seg button { border: 0; background: var(--card); padding: 3px 10px; font-size: 12px; font-weight: 700; }
+  .seg button + button { border-left: 2px solid var(--border); }
+  .seg button.on { background: var(--inverse); color: var(--inverse-fg); }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; font-weight: 700; color: var(--muted-fg); letter-spacing: .04em; padding: 8px 10px; border-bottom: 2px solid var(--border); white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  .chn { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .chn .ic { width: 26px; height: 26px; border: 2px solid var(--border); display: grid; place-items: center; font-size: 12px; flex: none; background: var(--card); }
+  .chn .ic.c { background: var(--primary); color: #fff; font-size: 10px; }
+  .chn .ar { font-weight: 700; font-size: 12px; color: var(--muted-fg); }
+  .access { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 12px; border: 2px solid var(--border); padding: 1px 6px; background: var(--card); }
+  .access.members { background: var(--streak); color: #fff; }
+  .access.readonly { background: var(--muted); }
+  .access.hidden { background: var(--inverse); color: var(--inverse-fg); }
+  .access.staff { background: var(--inverse); color: var(--accent); }
+  .muted { color: var(--muted-fg); font-weight: 600; }
+  .handle { cursor: grab; color: var(--muted-fg); font-weight: 700; }
+
+  .toggle { width: 38px; height: 22px; border: 2px solid var(--border); background: var(--muted); position: relative; flex: none; }
+  .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: var(--foreground); transition: left .12s; }
+  .toggle.on { background: var(--success); }
+  .toggle.on::after { left: 18px; background: #fff; border: 1.5px solid #000; }
+
+  /* lists */
+  .row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--grid); }
+  .row:last-child { border-bottom: 0; }
+  .row .t { flex: 1; min-width: 0; }
+  .row .t b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .t small { font-size: 11px; color: var(--muted-fg); font-weight: 600; }
+  .av { width: 26px; height: 26px; border: 2px solid var(--border); display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #fff; flex: none; font-family: Cairo; overflow: hidden; }
+  .av img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+  .bar { height: 10px; background: var(--muted); border: 1.5px solid var(--border); position: relative; flex: 1; }
+  .bar i { position: absolute; inset: 0 auto 0 0; background: var(--primary); }
+  .wait { font-weight: 700; font-size: 12px; }
+  .wait.bad { color: var(--danger); }
+
+  /* drawer */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 60; display: none; }
+  .overlay.open { display: block; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); background: var(--background); border-left: 3px solid var(--border); box-shadow: -8px 0 0 #000; z-index: 61; transform: translateX(105%); transition: transform .2s; overflow-y: auto; }
+  .drawer.open { transform: none; }
+  .dhd { position: sticky; top: 0; background: var(--inverse); color: var(--inverse-fg); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); z-index: 2; }
+  .dbd { padding: 18px; }
+  .fld { margin-bottom: 16px; }
+  .fld > label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .fld input[type=text], .fld textarea, .fld select { width: 100%; border: 2px solid var(--border); background: var(--card); padding: 8px 10px; font-size: 14px; font-weight: 600; }
+  .fld .help { font-size: 11px; color: var(--muted-fg); font-weight: 600; margin-top: 4px; }
+  .radio-card { display: grid; gap: 8px; }
+  .radio-card label { display: flex; gap: 10px; align-items: flex-start; border: 2px solid var(--border); background: var(--card); padding: 10px 12px; cursor: pointer; font-size: 13px; }
+  .radio-card label.on { background: color-mix(in srgb, var(--primary) 12%, var(--card)); box-shadow: var(--shadow-sm); }
+  .radio-card input { margin-top: 3px; accent-color: var(--primary); }
+  .radio-card b { display: block; font-size: 13px; }
+  .radio-card small { color: var(--muted-fg); font-weight: 600; font-size: 12px; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
+  .switch-row:last-child { border-bottom: 0; }
+  .switch-row b { display: block; font-size: 13px; }
+  .switch-row small { color: var(--muted-fg); font-weight: 600; font-size: 12px; }
+  .sec-t { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--muted-fg); margin: 22px 0 8px; }
+  .impact { border: 2px dashed var(--border); padding: 10px 12px; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--accent) 25%, transparent); }
+
+  /* announcement composer */
+  .imgdrop { border: 2px dashed var(--border); height: 140px; display: grid; place-items: center; text-align: center; font-size: 12px; font-weight: 700; color: var(--muted-fg); background: var(--card); }
+  .ann-prev { border: 2px solid var(--border); background: var(--card); box-shadow: var(--shadow); }
+  .ann-prev .img { height: 150px; background: var(--primary); color: #fff; display: grid; place-items: center; font-family: Cairo; font-weight: 900; font-size: 20px; border-bottom: 2px solid var(--border); }
+  .ann-prev .bd { padding: 12px 14px; direction: rtl; font-family: Cairo; }
+
+
+  [hidden] { display: none !important; }
+  .ibx { display: flex; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--grid); }
+  .ibx:last-child { border-bottom: 0; }
+  .ibx.unread { background: color-mix(in srgb, var(--primary) 6%, transparent); box-shadow: inset 4px 0 0 var(--primary); }
+  .ibx .t { flex: 1; min-width: 0; }
+  .ibx-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ibx-thread { font-size: 12px; font-weight: 700; color: var(--muted-fg); margin-top: 3px; text-align: left; }
+  .ibx-text { font-size: 14px; font-weight: 600; margin-top: 6px; padding: 8px 10px; border-inline-start: 3px solid var(--border); background: var(--background); text-align: right; }
+  .ibx-act { display: flex; gap: 6px; margin-top: 8px; }
+  .ibx-reply { display: flex; gap: 6px; margin-top: 8px; }
+  .ibx-reply input { flex: 1; border: 2px solid var(--border); background: var(--card); padding: 5px 8px; font-size: 13px; }
+
+  /* challenge learner preview (Arabic, mirrors the rail card) */
+  .ch-prev { background: var(--primary); color: #fff; border: 2px solid var(--border); box-shadow: var(--shadow); padding: 16px; direction: rtl; font-family: Cairo, sans-serif; max-width: 340px; }
+  .ch-prev .cp-hd { display: flex; justify-content: space-between; align-items: center; font-size: 15px; margin-bottom: 8px; }
+  .ch-prev p { margin: 0 0 10px; font-size: 13px; font-weight: 600; line-height: 1.7; }
+  .ch-prev .cp-prize { font-size: 12px; font-weight: 800; border: 2px dashed rgba(255,255,255,.6); padding: 6px 8px; margin-bottom: 10px; }
+  .ch-prev .cp-cd { display: flex; gap: 6px; margin-bottom: 12px; direction: ltr; justify-content: flex-end; }
+  .ch-prev .cp-cd span { border: 2px solid #000; background: #fff; color: #000; padding: 3px 8px; font-family: "Space Grotesk"; font-weight: 700; font-size: 13px; }
+  .fld input[disabled] { opacity: .5; }
+  /* mockup chrome */
+  .note { display: none; }
+  body.notes .note { display: inline-flex; position: absolute; z-index: 5; background: #fff59d; color: #000; border: 2px solid #000; box-shadow: 2px 2px 0 #000; font-size: 10.5px; font-weight: 700; padding: 2px 6px; transform: rotate(-1.2deg); white-space: nowrap; pointer-events: none; }
+  .rel { position: relative; }
+  .mock-ctrl { position: fixed; bottom: 18px; right: 18px; z-index: 90; display: flex; gap: 6px; background: #000; padding: 6px; border: 2px solid #000; box-shadow: 4px 3px 0 var(--accent); }
+  .mock-ctrl button, .mock-ctrl a { border: 2px solid #fff; background: #000; color: #fff; padding: 5px 10px; font-size: 12px; font-weight: 700; }
+  .mock-ctrl .on { background: var(--accent); color: #000; border-color: var(--accent); }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 160%); z-index: 80; background: var(--inverse); color: var(--inverse-fg); border: 2px solid #000; box-shadow: var(--shadow); padding: 10px 16px; font-weight: 700; font-size: 13px; transition: transform .2s; }
+  .toast.show { transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="env">STAGING · dev-boss.yehia.tech</div>
+
+  <!-- Sidebar -->
+  <aside class="side">
+    <div class="brand"><div class="logo">Y</div><div><b>Yehia Tech</b><small>ADMIN</small></div></div>
+    <nav class="nav">
+      <a href="#">▦ Dashboard</a>
+      <div class="sec">ACADEMY</div>
+      <a href="#">🎓 Courses</a>
+      <a href="#">▶ Masterclasses</a>
+      <a href="#">📘 Ebooks</a>
+      <a href="#">⚔ Challenges</a>
+      <a href="#">★ Reviews</a>
+      <a href="#">💬 Discussions <span class="bd">7</span></a>
+      <a href="#" class="on rel">👥 Community <span class="nw">NEW</span></a>
+      <div class="sec">CRM</div>
+      <a href="#">📥 Inbox <span class="bd">3</span></a>
+      <a href="#">📇 Customers</a>
+      <div class="sec">MARKETING</div>
+      <a href="#">✉ Email campaigns</a>
+      <a href="#">📣 Offer banners</a>
+      <div class="sec">COMMERCE</div>
+      <a href="#">🛍 Orders</a>
+      <a href="#">$ Pricing</a>
+      <div class="sec">MEDIA</div>
+      <a href="#">🖼 Image library</a>
+      <div class="sec">SYSTEM</div>
+      <a href="#">⚙ Settings</a>
+    </nav>
+    <div class="side-foot"><img id="me-img" alt="" /> Yasser Abdullah</div>
+  </aside>
+
+  <main>
+    <div class="crumbs"><span>Academy</span><span>/</span><span>Community</span></div>
+    <div class="ph">
+      <div>
+        <h1>Community <span class="chip live" id="live-chip">● Live</span></h1>
+        <p>Weekly challenges, channels and access, moderation, announcements and settings for <span class="ar">المجتمع</span> on yehia.tech/community.</p>
+      </div>
+      <div class="act">
+        <a class="btn" href="community-mvp.html">↗ View community</a>
+        <button class="btn" onclick="editChallenge('new')">⚔ New challenge</button>
+        <button class="btn accent" onclick="setTab('announce')">📣 New announcement</button>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <section id="view"></section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="toast" id="toast"></div>
+
+<div class="mock-ctrl">
+  <button onclick="document.body.classList.toggle('notes');this.classList.toggle('on')">📌 Notes</button>
+  <button onclick="document.documentElement.classList.toggle('dark');this.classList.toggle('on')">◐ Dark</button>
+  <a href="community-mvp.html">↔ Learner view</a>
+</div>
+
+<script>
+const ME_IMG = "{{ME}}";
+document.getElementById("me-img").src = ME_IMG;
+
+/* ── Data ────────────────────────────────────────────────────────────── */
+const ACCESS = {
+  open:     { label: "Open to all",          icon: "🌍", help: "Any signed-in learner can read, ask, reply and vote. Default for every channel." },
+  members:  { label: "Course members only",  icon: "🔒", help: "Everyone can read. Only learners with access to the course (and staff) can ask, reply and vote. Shows an upsell to the rest." },
+  readonly: { label: "Read-only",            icon: "👁", help: "Everyone can read. Nobody but staff can post or reply (e.g. a retired course)." },
+  hidden:   { label: "Hidden",               icon: "🚫", help: "Removed from /community for learners. Lesson discussions keep working inside the lesson." },
+};
+let channels = [
+  { id: "announcements", icon: "📣", name: "Announcements", ar: "الإعلانات", kind: "Feed", type: "system", access: "staff", post: "Staff only", reply: "All", approval: false, pinned: "Community rules 👋", t7: 3, open: 0, fa: "—", last: "3h", trend: [1,0,0,1,0,1,0,0,1,0,0,1,0,1], health: "active", enabled: true },
+  { id: "general", icon: "💬", name: "General", ar: "عام", kind: "Q&A", type: "system", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "—", t7: 41, open: 6, fa: "3.1h", last: "12m", trend: [3,5,4,6,8,5,7,6,9,7,8,10,9,11], health: "active", enabled: true },
+  { id: "showcase", icon: "🚀", name: "Showcase", ar: "مشاريعي", kind: "Feed", type: "system", access: "open", post: "Signed-in", reply: "Signed-in", approval: true, pinned: "Weekly challenge", t7: 17, open: 0, fa: "—", last: "1h", trend: [1,2,1,3,2,2,4,3,2,5,3,4,6,5], health: "active", enabled: true },
+  { id: "nextjs", icon: "NX", name: "Next.js من الصفر", ar: "", kind: "Q&A", type: "course", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "Search before asking", t7: 64, open: 4, fa: "4.8h", last: "25m", trend: [6,8,7,9,10,8,11,12,9,13,11,14,12,15], health: "active", enabled: true },
+  { id: "react", icon: "RE", name: "React بالعربي", ar: "", kind: "Q&A", type: "course", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "—", t7: 38, open: 2, fa: "6.2h", last: "55m", trend: [5,4,6,5,7,6,5,8,6,7,6,8,7,9], health: "active", enabled: true },
+  { id: "node", icon: "ND", name: "Node.js Backend", ar: "", kind: "Q&A", type: "course", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "—", t7: 12, open: 1, fa: "9.5h", last: "2h", trend: [2,1,2,3,1,2,2,1,3,2,2,1,2,3], health: "quiet", enabled: true },
+  { id: "git", icon: "GT", name: "Git & GitHub", ar: "", kind: "Q&A", type: "course", access: "open", post: "Signed-in", reply: "Signed-in", approval: false, pinned: "—", t7: 4, open: 0, fa: "2.0h", last: "1d", trend: [1,0,1,0,0,1,0,1,0,0,0,1,0,0], health: "ghost", enabled: true },
+  { id: "ts", icon: "TS", name: "TypeScript للمحترفين", ar: "", kind: "Q&A", type: "course", access: "members", post: "Course members", reply: "Course members", approval: false, pinned: "—", t7: 9, open: 1, fa: "5.0h", last: "5h", trend: [0,0,0,0,0,0,0,1,2,1,2,1,1,2], health: "quiet", enabled: true },
+];
+const flagged = [
+  { src: "Jev", reason: "Spam — external promo link", ch: "General", who: "acc_9f21", text: "كورسات مجانية 100% ادخل اللينك ده bit.ly/…", w: "8m", conf: "0.97" },
+  { src: "Pre-moderation", reason: "Showcase post waiting", ch: "Showcase", who: "عمرو س.", text: "خلصت تحدي الأسبوع — Landing page بـ Next.js 🚀", w: "41m", conf: "—" },
+  { src: "Jev", reason: "Off-topic / ad", ch: "Node.js Backend", who: "acc_3c77", text: "خدمات تصميم مواقع بأرخص الأسعار واتساب …", w: "2h", conf: "0.91" },
+  { src: "Word list", reason: "Profanity", ch: "React بالعربي", who: "زياد م.", text: "••••• الـ useEffect ده", w: "3h", conf: "—" },
+];
+const COLORS = ["#7c3aed","#0891b2","#db2777","#ea580c","#059669"];
+const av = (n) => `<span class="av" style="background:${COLORS[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length]}">${n[0]}</span>`;
+
+let NOTIF_RULES = [
+  { ev: "New answer on my question", who: "Asker", app: true, email: "Instant", rec: true },
+  { ev: "Comment on my question", who: "Asker", app: true, email: "Daily digest" },
+  { ev: "Comment on my answer", who: "Answer author (incl. staff)", app: true, email: "Instant", rec: true },
+  { ev: "Reply in a comment thread I'm in", who: "Participants", app: true, email: "Off" },
+  { ev: "My answer was accepted", who: "Answer author", app: true, email: "Instant" },
+  { ev: "Someone upvoted my question / answer", who: "Author", app: true, email: "Daily digest", rec: true },
+  { ev: "New badge or title (S / S+)", who: "Learner", app: true, email: "Off" },
+  { ev: "New question in General / my channels", who: "On-duty staff", app: true, email: "Instant" },
+];
+let settings = { enabled: true, promise: true, promiseH: 24, defaultAccess: "open", generalAnswer: "duty", freePost: true, annReplies: true, guestRead: false, indexing: false, ranks: true, badges: true };
+let tab = "inbox";
+
+/* ── Tabs ────────────────────────────────────────────────────────────── */
+const TABS = [["inbox","Replies to me <span class='bd'>5</span>"],["challenges","⚔ Challenges"],["channels","Channels"],["moderation","Moderation <span class='bd'>4</span>"],["announce","Announcements"],["settings","Settings"]];
+function setTab(t) { tab = t; render(); window.scrollTo({top:0}); }
+function render() {
+  document.getElementById("tabs").innerHTML = TABS.map(([k,l]) => `<button class="${tab===k?"on":""}" onclick="setTab('${k}')">${l}</button>`).join("");
+  document.getElementById("view").innerHTML = ({ inbox: inboxView, challenges: challengesView, channels: channelsView, moderation, announce, settings: settingsView })[tab]();
+  document.getElementById("live-chip").className = "chip " + (settings.enabled ? "live" : "off");
+  document.getElementById("live-chip").textContent = settings.enabled ? "● Live" : "● Off (kill switch)";
+}
+
+function kpi(label, val, sub, status) {
+  const st = { good: "good", warn: "warn", bad: "bad" }[status];
+  return `<div class="card kpi"><div class="lb">${label}</div><div class="v num">${val}</div><div class="tg"><span>${sub}</span>${st ? `<span class="st ${st}">${st === "good" ? "✓" : "!"}</span>` : ""}</div></div>`;
+}
+
+/* ── Replies to me (staff inbox) ─────────────────────────────────────── */
+let inboxFilter = "all";
+let inbox = [
+  { id: 1, kind: "comment", who: "كريم وائل", on: "your answer", thread: "Error: Hydration failed لما بعرض التاريخ", text: "اشتغلت! بس ليه suppressHydrationWarning مش بيشيل الـ warning من الـ children؟", w: "12m", unread: true, voted: false, votes: 1 },
+  { id: 2, kind: "reply", who: "أحمد سمير", on: "your question thread", thread: "ليه الـ Server Action بترجع undefined مع redirect؟", text: "جربت أطلع redirect برا الـ try وفعلًا اشتغلت 🙏 طب لو عايز أرجّع error للـ form؟", w: "40m", unread: true, voted: false, votes: 0 },
+  { id: 3, kind: "vote", who: "نور الهدى", on: "your answer", thread: "الفرق بين revalidatePath و revalidateTag", text: "voted your answer up", w: "1h", unread: true },
+  { id: 4, kind: "comment", who: "سارة محمود", on: "your answer", thread: "JWT في cookie ولا localStorage؟", text: "طب لو الـ API على domain تاني، الـ cookie هتتبعت إزاي؟", w: "3h", unread: true, voted: true, votes: 4 },
+  { id: 5, kind: "accepted", who: "يوسف علاء", on: "your answer", thread: "useEffect بيشتغل مرتين في development", text: "marked your answer as the answer", w: "5h", unread: true },
+  { id: 6, kind: "comment", who: "عمر خالد", on: "your answer", thread: "إمتى أستخدم Context وإمتى state library؟", text: "Zustand ولا Redux Toolkit للمشروع ده؟", w: "1d", unread: false, voted: false, votes: 2 },
+];
+const KIND = { comment: ["b", "💬 Comment"], reply: ["y", "↩ Reply"], vote: ["g", "▲ Upvote"], accepted: ["g", "✓ Accepted"] };
+function inboxView() {
+  const list = inbox.filter(i => inboxFilter === "all" || (inboxFilter === "unread" ? i.unread : inboxFilter === "comments" ? (i.kind === "comment" || i.kind === "reply") : (i.kind === "vote" || i.kind === "accepted")));
+  const c = (k) => inbox.filter(i => k === "unread" ? i.unread : k === "comments" ? (i.kind === "comment" || i.kind === "reply") : (i.kind === "vote" || i.kind === "accepted")).length;
+  return `
+  <div class="impact rel" style="margin-bottom:18px">Everything learners send <b>you</b> (Yasser) in the community: comments and replies on your answers, upvotes, and accepted answers. Vote or reply right here — the learner gets notified as <span class="ar">ياسر عبدالله · تيم يحيى تك</span>.
+    <span class="note" style="top:-14px;right:14px">Per staff member — Yehia sees his own</span></div>
+  <div class="card rel">
+    <div class="hd"><div class="seg">
+      ${[["all", `All ${inbox.length}`], ["unread", `Unread ${c("unread")}`], ["comments", `Comments & replies ${c("comments")}`], ["votes", `Votes & accepted ${c("votes")}`]].map(([k, l]) => `<button class="${inboxFilter === k ? "on" : ""}" onclick="inboxFilter='${k}';render()">${l}</button>`).join("")}
+    </div><button class="btn sm" onclick="inbox.forEach(i=>i.unread=false);render()">Mark all read</button></div>
+    ${list.map(i => `
+    <div class="ibx ${i.unread ? "unread" : ""}">
+      ${av(i.who)}
+      <div class="t">
+        <div class="ibx-top"><b class="ar">${i.who}</b><span class="chip ${KIND[i.kind][0]}">${KIND[i.kind][1]}</span><span class="muted" style="font-size:12px">on ${i.on} · ${i.w}</span></div>
+        <div class="ibx-thread ar" dir="rtl">${i.thread}</div>
+        ${i.kind === "comment" || i.kind === "reply" ? `<div class="ibx-text ar" dir="rtl">${i.text}</div>
+        <div class="ibx-act">
+          <button class="btn sm ${i.voted ? "accent" : ""}" onclick="ibVote(${i.id})">▲ ${i.voted ? "Voted" : "Upvote"} · ${i.votes}</button>
+          <button class="btn sm" onclick="document.getElementById('ibr-${i.id}').hidden=false">↩ Reply</button>
+          <a class="btn sm ghost" href="community-mvp.html">Open thread ↗</a>
+        </div>
+        <div class="ibx-reply" id="ibr-${i.id}" hidden><input type="text" dir="rtl" class="ar" placeholder="اكتب ردك…" /><button class="btn sm primary" onclick="ibReply(${i.id})">Send</button></div>` : `<div class="muted" style="font-size:12px;margin-top:2px">${i.text}</div>`}
+      </div>
+    </div>`).join("") || `<div style="padding:30px;text-align:center" class="muted">Nothing here 🎉</div>`}
+  </div>`;
+}
+function ibVote(id) { const i = inbox.find(x => x.id === id); i.voted = !i.voted; i.votes += i.voted ? 1 : -1; i.unread = false; render(); if (i.voted) toast(`Upvoted — ${i.who} gets a notification`); }
+function ibReply(id) { const i = inbox.find(x => x.id === id); i.unread = false; render(); toast(`Reply posted — ${i.who} gets an in-app + email notification`); }
+
+/* ── Challenges (manual now, AI-generated later) ─────────────────────── */
+let challenges = [
+  { id: 1, status: "live", title: "Landing page بـ Next.js و Tailwind", brief: "اعمل Landing page بـ Next.js و Tailwind وانشرها في قناة مشاريعي. أحسن ٣ مشاريع هيتعرضوا في الإعلانات 🔥", course: "Next.js من الصفر", start: "Sat, Nov 22", end: "Fri, Nov 28", pts: 50, winners: 5, subs: 23, people: 21, ends: "3d 14h" },
+  { id: 2, status: "scheduled", title: "Todo app بـ React hooks بس", brief: "من غير أي library — useState و useReducer و localStorage.", course: "React بالعربي", start: "Sat, Nov 29", end: "Fri, Dec 5", pts: 50, winners: 3, subs: 0 },
+  { id: 3, status: "draft", title: "CLI صغير بـ Node.js", brief: "أداة سطر أوامر بتعمل حاجة مفيدة ليك.", course: "Node.js Backend", start: "—", end: "—", pts: 50, winners: 3, subs: 0 },
+  { id: 4, status: "ended", title: "Portfolio بالـ neo-brutalism", brief: "", course: "—", start: "Sat, Nov 15", end: "Fri, Nov 21", pts: 50, winners: 3, subs: 31, picked: ["مريم أحمد", "عمر خالد", "سارة محمود"] },
+  { id: 5, status: "ended", title: "Git workflow لمشروع حقيقي", brief: "", course: "Git & GitHub", start: "Sat, Nov 8", end: "Fri, Nov 14", pts: 50, winners: 3, subs: 12, picked: ["كريم وائل", "نور الهدى", "يوسف علاء"] },
+];
+const submissions = [
+  { who: "مريم أحمد", t: "shop.mariam.dev — Landing لمتجر", votes: 63 },
+  { who: "عمر خالد", t: "Portfolio بالـ neo-brutalism", votes: 41 },
+  { who: "سارة محمود", t: "SaaS landing بـ dark mode", votes: 38 },
+  { who: "كريم وائل", t: "Landing لكورس أونلاين", votes: 22 },
+  { who: "نور الهدى", t: "صفحة مطعم بـ animations", votes: 17 },
+  { who: "يوسف علاء", t: "Landing لتطبيق موبايل", votes: 9 },
+];
+let picked = new Set();
+const CH_STATUS = { live: ["g", "● Live"], scheduled: ["b", "◷ Scheduled"], draft: ["", "✎ Draft"], ended: ["k", "✓ Ended"] };
+function challengePreview(c) {
+  return `<div class="ch-prev">
+    <div class="cp-hd"><b>⚔ تحدي الأسبوع</b><span class="chip y" style="font-family:Cairo">من التيم</span></div>
+    <p><b>${c.title}</b> — ${c.brief || "…"}</p>
+    <div class="cp-prize">🎁 +${c.pts} XP لكل مشاركة · ميداليات للمراكز ١–٥ 🥇🥈🥉</div>
+    <div class="cp-cd"><span>3d</span><span>14h</span><span>22m</span></div>
+    <span class="btn sm accent" style="font-family:Cairo">شارك مشروعك ←</span>
+  </div>`;
+}
+function challengesView() {
+  const live = challenges.find(c => c.status === "live");
+  return `
+  <div class="impact rel" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+    <span><b>Manual for now.</b> One live challenge per week (Sat → Fri), shown on /community and in the right rail. Entries are posts in <span class="ar">مشاريعي</span>.</span>
+    <button class="btn sm" disabled style="opacity:.55;cursor:not-allowed">✨ Draft with AI from a course <span class="chip">Phase 2</span></button>
+    <span class="note" style="top:-14px;right:14px">AI drafts from course content later — same form</span>
+  </div>
+  <div class="grid g2" style="margin-bottom:20px">
+    <div class="card rel">
+      <div class="hd"><div><b>Live now</b> <span class="chip g">● Live</span></div><small>${live.start} → ${live.end}</small></div>
+      <div class="bd">
+        <div class="ar" dir="rtl" style="font-size:20px;font-weight:900;text-align:right">${live.title}</div>
+        <div class="ar muted" dir="rtl" style="text-align:right;margin-top:4px;font-size:13px;line-height:1.7">${live.brief}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><span class="chip b">🎓 ${live.course}</span><span class="chip">🚀 <span class="ar">مشاريعي</span></span><span class="chip y">+${live.pts} pts</span><span class="chip">🏆 Top ${live.winners}</span></div>
+        <div class="grid g3" style="margin-top:16px;gap:12px">
+          ${kpi("Submissions", live.subs, "posts in Showcase")}
+          ${kpi("Participants", live.people, "unique learners")}
+          ${kpi("Ends in", live.ends, "auto-closes Fri 23:59")}
+        </div>
+        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+          <button class="btn primary" onclick="openSubmissions(1)">🏆 Review submissions</button>
+          <button class="btn" onclick="editChallenge(1)">Edit</button>
+          <button class="btn danger" onclick="toast('Challenge ended early')">End early</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-t" style="margin-top:0">LEARNER PREVIEW · RIGHT RAIL</div>
+      ${challengePreview(live)}
+    </div>
+  </div>
+  <div class="card rel">
+    <div class="hd"><div><b>All challenges</b> <small>· queue the next weeks ahead</small></div><button class="btn sm primary" onclick="editChallenge('new')">＋ New challenge</button></div>
+    <table>
+      <thead><tr><th>Status</th><th>Challenge</th><th>Course</th><th>Week</th><th>Submissions</th><th>Winners</th><th></th></tr></thead>
+      <tbody>${challenges.map(c => `<tr>
+        <td><span class="chip ${CH_STATUS[c.status][0]}">${CH_STATUS[c.status][1]}</span></td>
+        <td class="ar"><b>${c.title}</b></td>
+        <td class="ar muted">${c.course}</td>
+        <td class="muted">${c.start === "—" ? "Not scheduled" : c.start + " → " + c.end.replace(/^\w+, /, "")}</td>
+        <td class="num">${c.subs || "—"}</td>
+        <td class="ar">${c.picked ? c.picked.map((n, i) => `${i + 1}. ${n}`).join(" · ") : c.status === "live" ? `<span class="muted">pick after it ends</span>` : "—"}</td>
+        <td style="white-space:nowrap">${c.status === "live" ? `<button class="btn sm" onclick="openSubmissions(${c.id})">Submissions</button>` : c.status === "ended" ? `<button class="btn sm" onclick="editChallenge('new')">Duplicate</button>` : `<button class="btn sm" onclick="editChallenge(${c.id})">Edit</button>`}</td>
+      </tr>`).join("")}</tbody>
+    </table>
+  </div>`;
+}
+function editChallenge(id) {
+  const c = id === "new" ? { title: "", brief: "", course: "—", pts: 50, winners: 3, status: "draft" } : challenges.find(x => x.id === id);
+  const courses = ["—", "Next.js من الصفر", "React بالعربي", "Git & GitHub", "Node.js Backend", "TypeScript للمحترفين"];
+  document.getElementById("drawer").innerHTML = `
+    <div class="dhd"><b>${id === "new" ? "New weekly challenge" : "Edit challenge"}</b><button class="btn sm" onclick="closeDrawer()">✕</button></div>
+    <div class="dbd">
+      <div class="fld"><label>Title (Arabic — learner-facing)</label><input type="text" dir="rtl" class="ar" value="${c.title}" placeholder="مثال: Landing page بـ Next.js" oninput="document.querySelector('#cprev b + b, #cprev p b').textContent=this.value||'…'" /></div>
+      <div class="fld"><label>Brief (Arabic)</label><textarea rows="3" dir="rtl" class="ar" placeholder="اشرح المطلوب في سطرين…">${c.brief}</textarea><div class="help">Say what to build, what counts, and where to post it.</div></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+        <div class="fld"><label>Linked course (optional)</label><select class="ar">${courses.map(x => `<option ${x === c.course ? "selected" : ""}>${x}</option>`).join("")}</select><div class="help">Adds “from the course” link + upsell.</div></div>
+        <div class="fld"><label>Entries are posted in</label><select><option>🚀 مشاريعي (Showcase)</option></select><div class="help">Tagged with the challenge automatically.</div></div>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+        <div class="fld"><label>Starts</label><input type="text" value="Sat, Nov 29 · 00:00" /></div>
+        <div class="fld"><label>Ends</label><input type="text" value="Fri, Dec 5 · 23:59" /></div>
+      </div>
+      <div class="fld"><label>Cover image (optional, Media Library)</label><div class="imgdrop" style="height:90px">🖼 Choose from Media Library</div></div>
+      <div class="sec-t">REWARD</div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+        <div class="fld"><label>Points for every entry</label><input type="text" value="${c.pts}" class="num" /><div class="help">XP for every entry</div></div>
+        <div class="fld"><label>Medals</label><select><option>Top 3</option><option selected>Top 5</option></select><div class="help">Numbered medals 1–5 · 200 / 150 / 100 / 60 / 40 XP</div></div>
+      </div>
+      <div class="switch-row"><span><b>Notify learners when it goes live</b><small>In-app bell for everyone in the community.</small></span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="switch-row"><span><b>Announce winners</b><small>Posts the top entries in <span class="ar">الإعلانات</span> when you publish winners.</small></span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="sec-t">PREVIEW</div>
+      <div id="cprev">${challengePreview(c.title ? c : { ...c, title: "…" })}</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:22px">
+        <button class="btn" onclick="closeDrawer();toast('Saved as draft')">Save draft</button>
+        <button class="btn primary" onclick="closeDrawer();toast('Scheduled for Sat, Nov 29')">Schedule</button>
+      </div>
+    </div>`;
+  document.getElementById("overlay").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+}
+function openSubmissions(id) {
+  const c = challenges.find(x => x.id === id);
+  const rows = () => submissions.map((s, i) => `<div class="row">
+      ${av(s.who)}<div class="t"><b class="ar">${s.t}</b><small class="ar">${s.who}</small></div>
+      <span class="num muted" style="font-size:12px">▲ ${s.votes}</span>
+      <button class="btn sm ${picked.has(i) ? "accent" : ""}" onclick="togglePick(${i})">${picked.has(i) ? "🏆 Winner #" + ([...picked].indexOf(i) + 1) : "Pick"}</button>
+    </div>`).join("");
+  document.getElementById("drawer").innerHTML = `
+    <div class="dhd"><b>Submissions · <span class="ar">${c.title}</span></b><button class="btn sm" onclick="closeDrawer()">✕</button></div>
+    <div class="dbd">
+      <div class="impact" style="margin-bottom:12px">${c.subs} entries · sorted by learner upvotes. Pick up to ${c.winners} winners — votes are a hint, the call is yours.</div>
+      <div class="card" style="box-shadow:none" id="sub-rows">${rows()}</div>
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:18px">
+        <span class="muted" style="font-size:12px" id="pick-count">${picked.size} / ${c.winners} picked</span>
+        <button class="btn primary" onclick="closeDrawer();toast('Winners published · badges awarded · post in Announcements')">Publish winners</button>
+      </div>
+    </div>`;
+  window.togglePick = (i) => { if (picked.has(i)) picked.delete(i); else if (picked.size < c.winners) picked.add(i); else return toast(`Max ${c.winners} winners`); document.getElementById("sub-rows").innerHTML = rows(); document.getElementById("pick-count").textContent = `${picked.size} / ${c.winners} picked`; };
+  document.getElementById("overlay").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+}
+
+
+/* ── Channels ────────────────────────────────────────────────────────── */
+function chName(c) {
+  const ic = c.type === "course" ? `<span class="ic c">${c.icon}</span>` : `<span class="ic">${c.icon}</span>`;
+  return `<span class="chn">${ic}<span><span class="${c.type==="course"?"ar":""}">${c.name}</span> ${c.ar ? `<span class="ar">${c.ar}</span>` : ""}</span></span>`;
+}
+function accessChip(a) {
+  if (a === "staff") return `<span class="access staff">🛡 Staff posts only</span>`;
+  const x = ACCESS[a]; return `<span class="access ${a}">${x.icon} ${x.label}</span>`;
+}
+function channelsView() {
+  const sys = channels.filter(c => c.type === "system"), crs = channels.filter(c => c.type === "course");
+  const rows = (list) => list.map(c => `<tr>
+      <td class="handle">⋮⋮</td>
+      <td>${chName(c)}</td>
+      <td><span class="chip ${c.kind==="Q&A"?"b":"y"}">${c.kind}</span></td>
+      <td>${c.type==="course" && c.access!=="staff" ? `<select class="sel" style="box-shadow:none;padding:3px 6px;font-size:12px" onchange="setAccess('${c.id}',this.value)">${Object.entries(ACCESS).map(([k,v]) => `<option value="${k}" ${c.access===k?"selected":""}>${v.icon} ${v.label}</option>`).join("")}</select>` : accessChip(c.access)}</td>
+      <td class="muted">${c.post}</td>
+      <td>${c.approval ? `<span class="chip y">Pre-moderated</span>` : `<span class="muted">Post-moderated</span>`}</td>
+      <td class="muted ar">${c.pinned}</td>
+      <td><button class="toggle ${c.enabled?"on":""}" onclick="this.classList.toggle('on')"></button></td>
+      <td><button class="btn sm" onclick="editChannel('${c.id}')">Edit</button></td>
+    </tr>`).join("");
+  const head = `<thead><tr><th></th><th>Channel</th><th>Kind</th><th>Access</th><th>Who can post</th><th>Approval</th><th>Pinned</th><th>On</th><th></th></tr></thead>`;
+  return `
+  <div class="impact rel" style="margin-bottom:18px">
+    <b>Default: every course channel is open to the whole community.</b> Lock one only when you need to — pick <i>Course members only</i> on that row. Learners without access still read it and see an upsell.
+    <span class="note" style="top:-14px;right:14px">Decision 2026-11-24: open by default, admin can lock</span>
+  </div>
+  <div class="card rel" style="margin-bottom:20px">
+    <div class="hd"><div><b>Community channels</b> <small>· created by the team</small></div><button class="btn sm primary" onclick="editChannel('new')">＋ New channel</button></div>
+    <table>${head}<tbody>${rows(sys)}</tbody></table>
+  </div>
+  <div class="card rel">
+    <div class="hd"><div><b>Course channels</b> <small>· one per published course, created automatically · holds the course's lesson discussions</small></div>
+      <span class="muted" style="font-size:12px">New courses start as: <b>${ACCESS[settings.defaultAccess].icon} ${ACCESS[settings.defaultAccess].label}</b></span></div>
+    <table>${head}<tbody>${rows(crs)}</tbody></table>
+    <span class="note" style="bottom:-12px;left:120px">Access change = instant · logged in audit log</span>
+  </div>`;
+}
+function setAccess(id, a) {
+  const c = channels.find(x => x.id === id);
+  c.access = a;
+  c.post = c.reply = a === "open" ? "Signed-in" : a === "members" ? "Course members" : a === "readonly" ? "Staff only" : "—";
+  toast(`${c.name} → ${ACCESS[a].label}`);
+  render();
+}
+function editChannel(id) {
+  const c = id === "new" ? { id: "new", icon: "💡", name: "", ar: "", kind: "Q&A", type: "system", access: "open", approval: false, pinned: "—" } : channels.find(x => x.id === id);
+  const isCourse = c.type === "course";
+  document.getElementById("drawer").innerHTML = `
+    <div class="dhd"><b>${id === "new" ? "New channel" : "Edit channel"}</b><button class="btn sm" onclick="closeDrawer()">✕</button></div>
+    <div class="dbd">
+      ${isCourse ? `<div class="impact" style="margin-bottom:16px">Course channel for <b class="ar">${c.name}</b>. Name and lessons follow the course. Every lesson question shows here automatically.</div>` : `
+      <div class="fld"><label>Name (Arabic — learner-facing)</label><input type="text" dir="rtl" class="ar" value="${c.ar}" placeholder="مثال: الكارير" /></div>
+      <div class="fld"><label>Name (English)</label><input type="text" value="${c.name}" placeholder="e.g. Career" /></div>
+      <div class="fld"><label>Description (Arabic)</label><textarea rows="2" dir="rtl" class="ar" placeholder="القناة دي لـ…"></textarea></div>
+      <div class="fld"><label>Kind</label><select><option ${c.kind==="Q&A"?"selected":""}>Q&A — questions have Open / Answered, land in the admin Open queue</option><option ${c.kind==="Feed"?"selected":""}>Feed — posts, no answer state, not in the queue</option></select></div>`}
+      <div class="sec-t">ACCESS</div>
+      <div class="radio-card" id="acc">
+        ${Object.entries(ACCESS).map(([k,v]) => `<label class="${c.access===k?"on":""}" onclick="this.parentElement.querySelectorAll('label').forEach(l=>l.classList.remove('on'));this.classList.add('on')"><input type="radio" name="acc" ${c.access===k?"checked":""} ${!isCourse && k==="members" ? "disabled" : ""}/><span><b>${v.icon} ${v.label}${k==="open"?" <span class='chip g' style='margin-left:4px'>Default</span>":""}</b><small>${v.help}${!isCourse && k==="members" ? " (course channels only)" : ""}</small></span></label>`).join("")}
+      </div>
+      ${isCourse ? `<div class="help muted" style="font-size:11px;margin-top:6px">Affects ${c.t7 ? "~" + Math.round(c.t7 * 9) : 0} learners who posted here this month. Existing threads stay visible.</div>` : ""}
+      <div class="sec-t">POSTING</div>
+      <div class="switch-row"><span><b>Pre-moderate new posts</b><small>Jev + a staff approval before a post goes live. Good for Showcase.</small></span><button class="toggle ${c.approval?"on":""}" onclick="this.classList.toggle('on')"></button></div>
+      <div class="switch-row"><span><b>Allow learner replies</b><small>Off = reactions only (useful for Announcements).</small></span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="switch-row"><span><b>Slow mode</b><small>Max 3 new threads per learner per day in this channel.</small></span><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+      <div class="sec-t">PINNED THREAD</div>
+      <div class="fld"><select><option>${c.pinned === "—" ? "None" : c.pinned}</option><option>Community rules 👋</option><option>Search before asking</option></select><div class="help">One pinned thread per channel.</div></div>
+      <div style="display:flex;gap:8px;justify-content:space-between;margin-top:22px">
+        ${id !== "new" && !isCourse ? `<button class="btn danger">Archive channel</button>` : `<span></span>`}
+        <div style="display:flex;gap:8px"><button class="btn" onclick="closeDrawer()">Cancel</button><button class="btn primary" onclick="closeDrawer();toast('Channel saved')">Save</button></div>
+      </div>
+    </div>`;
+  document.getElementById("overlay").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+}
+function closeDrawer() { document.getElementById("overlay").classList.remove("open"); document.getElementById("drawer").classList.remove("open"); }
+
+/* ── Moderation ──────────────────────────────────────────────────────── */
+function moderation() {
+  return `
+  <div class="grid g4" style="margin-bottom:20px">
+    ${kpi("Waiting for review","4","oldest 3h","warn")}
+    ${kpi("Blocked by Jev · 7d","37","never shown to learners","good")}
+    ${kpi("Strikes issued · 7d","3","PRD 040 · 1 learner muted","good")}
+    ${kpi("Showcase posts pending","1","pre-moderated channel","warn")}
+  </div>
+  <div class="card rel">
+    <div class="hd"><div><b>Review queue</b> <small>· Jev flags, word-list hits and pre-moderated posts</small></div>
+      <div class="seg"><button class="on">All 4</button><button>Jev 2</button><button>Word list 1</button><button>Pre-mod 1</button></div></div>
+    <table>
+      <thead><tr><th>Source</th><th>Reason</th><th>Message</th><th>Channel</th><th>Author</th><th>Age</th><th></th></tr></thead>
+      <tbody>${flagged.map(f => `<tr>
+        <td><span class="chip ${f.src==="Jev"?"k":f.src==="Pre-moderation"?"b":"y"}">${f.src}</span>${f.conf!=="—"?` <span class="muted num" style="font-size:11px">${f.conf}</span>`:""}</td>
+        <td><b>${f.reason}</b></td>
+        <td class="ar" dir="rtl" style="max-width:320px;text-align:left">${f.text}</td>
+        <td class="muted">${f.ch}</td><td class="ar">${f.who}</td><td class="muted">${f.w}</td>
+        <td style="white-space:nowrap">${f.src==="Pre-moderation" ? `<button class="btn sm primary" onclick="toast('Approved — live in Showcase')">✓ Approve</button> <button class="btn sm danger" onclick="toast('Rejected')">Reject</button>` : `<button class="btn sm" onclick="toast('Approved — now visible')">✓ Keep</button> <button class="btn sm danger" onclick="toast('Removed')">Remove</button> <button class="btn sm" onclick="toast('Strike added')">⚠ Strike</button>`}</td>
+      </tr>`).join("")}</tbody>
+    </table>
+    <span class="note" style="top:-12px;right:14px">Reuses Jev (TDR 105) + strikes (PRD 040)</span>
+    <span class="note" style="bottom:-12px;left:14px">Learner "Report" button = post-MVP → no report source yet</span>
+  </div>`;
+}
+
+/* ── Announcements ───────────────────────────────────────────────────── */
+function announce() {
+  return `
+  <div class="grid g2">
+    <div class="card rel">
+      <div class="hd"><b>New announcement</b><small>Posts to <span class="ar">الإعلانات</span> · staff only</small></div>
+      <div class="bd">
+        <div class="fld"><label>Title (Arabic)</label><input type="text" dir="rtl" class="ar" value="🎉 كورس TypeScript للمحترفين نزل!" /></div>
+        <div class="fld"><label>Body (Arabic)</label><textarea rows="4" dir="rtl" class="ar">٤٢ درس من الـ basics لحد generics. متاح للمشتركين من النهارده.</textarea></div>
+        <div class="fld"><label>Image (one, from Media Library)</label><div class="imgdrop">🖼 Choose from Media Library<br><span style="font-weight:600">1200×630 · jpg/png/webp</span></div></div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+          <div class="fld"><label>CTA label</label><input type="text" dir="rtl" class="ar" value="شوف الكورس" /></div>
+          <div class="fld"><label>CTA link</label><input type="text" value="/courses/typescript-pro" /></div>
+        </div>
+        <div class="switch-row"><span><b>Pin to top of Announcements</b><small>Replaces the current pinned thread.</small></span><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+        <div class="switch-row"><span><b>In-app notification</b><small>Bell badge for every learner. No email in MVP.</small></span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="switch-row" style="opacity:.5"><span><b>Schedule for later <span class="chip">Phase 2</span></b><small>Drop at a set time (launches).</small></span><button class="toggle" disabled></button></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn">Save draft</button><button class="btn primary" onclick="toast('Announcement published · in-app notification sent')">Publish</button></div>
+      </div>
+      <span class="note" style="top:-12px;right:14px">PRD §5 admin: 1 image + optional CTA</span>
+    </div>
+    <div>
+      <div class="sec-t" style="margin-top:0">LEARNER PREVIEW</div>
+      <div class="ann-prev"><div class="img">TypeScript للمحترفين — متاح الآن</div><div class="bd"><b style="font-size:16px">🎉 كورس TypeScript للمحترفين نزل!</b><p style="margin:6px 0 10px;font-weight:600;font-size:13px">٤٢ درس من الـ basics لحد generics. متاح للمشتركين من النهارده.</p><span class="btn sm accent">شوف الكورس ←</span></div></div>
+    </div>
+  </div>
+  <div class="card rel" style="margin-top:20px">
+    <div class="hd"><b>Published announcements</b><small>reach per post</small></div>
+    <table>
+      <thead><tr><th>Announcement</th><th>Published</th><th>Seen by</th><th>CTA clicks</th><th>Reactions</th><th>Replies</th><th></th></tr></thead>
+      <tbody>
+        <tr><td class="ar"><b>🎉 كورس TypeScript للمحترفين نزل!</b></td><td class="muted">3h ago · Yehia</td><td class="num">1,284 <span class="muted">(41%)</span></td><td class="num">212 <span class="muted">(16.5%)</span></td><td class="num">212</td><td class="num">34</td><td><button class="btn sm">Edit</button></td></tr>
+        <tr><td class="ar"><b>🕹️ لعبة جديدة: CSS Grid Garden</b></td><td class="muted">2d ago · Team</td><td class="num">1,902 <span class="muted">(61%)</span></td><td class="num">388 <span class="muted">(20.4%)</span></td><td class="num">96</td><td class="num">18</td><td><button class="btn sm">Edit</button></td></tr>
+        <tr><td class="ar"><b>📌 ابدأ هنا 👋 قواعد المجتمع</b> <span class="chip y">Pinned</span></td><td class="muted">6d ago · Yehia</td><td class="num">2,640 <span class="muted">(85%)</span></td><td class="muted">—</td><td class="num">140</td><td class="muted">off</td><td><button class="btn sm">Edit</button></td></tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+/* ── Settings ────────────────────────────────────────────────────────── */
+function sw(key, title, help, extra = "", disabled = false) {
+  return `<div class="switch-row" style="${disabled?"opacity:.5":""}"><span><b>${title}${extra}</b><small>${help}</small></span><button class="toggle ${settings[key]?"on":""}" ${disabled?"disabled":""} onclick="settings['${key}']=!settings['${key}'];render()"></button></div>`;
+}
+function settingsView() {
+  return `
+  <div class="grid g2">
+    <div>
+      <div class="card rel" style="border-color:${settings.enabled ? "var(--border)" : "var(--danger)"}">
+        <div class="hd"><b>Kill switch</b><small>TDR 109 feature flag</small></div>
+        <div class="bd">${sw("enabled", "Community is on", "Off hides /community, the header link and the dashboard card instantly. Lesson discussions keep working.")}</div>
+      </div>
+      <div class="card rel" style="margin-top:20px">
+        <div class="hd"><b>Access & posting</b></div>
+        <div class="bd">
+          <div class="fld" style="margin-top:4px"><label>New course channels start as</label>
+            <select onchange="settings.defaultAccess=this.value">${Object.entries(ACCESS).map(([k,v]) => `<option value="${k}" ${settings.defaultAccess===k?"selected":""}>${v.icon} ${v.label}</option>`).join("")}</select>
+            <div class="help">Decided: open to all. You can still lock any single channel from Channels.</div></div>
+          ${sw("freePost", "Free-course learners can post", "Off = they can read and vote only.", ` <span class="chip y">Open Q5</span>`)}
+          ${sw("annReplies", "Learners can reply to announcements", "Off = reactions only.", ` <span class="chip y">Open Q3</span>`)}
+        </div>
+      </div>
+      <div class="card rel" style="margin-top:20px">
+        <div class="hd"><b>Public question pages (SEO)</b><span class="chip ${settings.indexing ? "g" : ""}">${settings.indexing ? "Indexing on" : "Indexing off"}</span></div>
+        <div class="bd">
+          <div class="impact" style="margin-bottom:10px">Every question already has its own page — <b>yehia.tech/community/q/&lt;id&gt;-&lt;arabic-slug&gt;</b> — server-rendered with a QAPage schema, canonical and sitemap. These switches only decide <i>when</i> Google sees them.</div>
+          ${sw("guestRead", "Guests can read question pages", "Signed-out visitors see the question + answers; asking, answering and voting still need sign-in.")}
+          ${sw("indexing", "Let search engines index", "Adds pages to /community/sitemap.xml and switches robots to index.", "", !settings.guestRead)}
+          <div class="sec-t">WHAT GETS INDEXED</div>
+          <div class="switch-row"><span><b>Only answered questions</b><small>Unanswered = noindex until the first answer (no thin pages).</small></span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="switch-row"><span><b>Skip hidden channels</b><small>Hidden channels are always noindex. Locked (members-only) channels stay readable and indexable.</small></span><button class="toggle on" disabled></button></div>
+        </div>
+        <span class="note" style="top:-12px;right:14px">Pages ship SEO-ready; you flip indexing when ready</span>
+      </div>
+    </div>
+    <div>
+      <div class="card rel">
+        <div class="hd"><b>Answer promise</b><span class="chip y">Open Q6</span></div>
+        <div class="bd">
+          ${sw("promise", "Show the response promise to learners", "Shows “كل سؤال بيترد عليه” with the live median on /community.")}
+          <div class="fld" style="margin-top:12px"><label>Promise (hours)</label><input type="text" value="${settings.promiseH}" style="width:100px" /></div>
+          <div class="fld"><label>Alert the team when a question waits longer than</label><select><option>24 hours</option><option>36 hours</option><option>48 hours</option></select><div class="help">Email to the on-duty admin.</div></div>
+        </div>
+      </div>
+      <div class="card rel" style="margin-top:20px">
+        <div class="hd"><b>Who answers General questions</b><span class="chip y">Open Q4</span></div>
+        <div class="bd radio-card">
+          <label class="${settings.generalAnswer==="duty"?"on":""}" onclick="settings.generalAnswer='duty';render()"><input type="radio" ${settings.generalAnswer==="duty"?"checked":""}/><span><b>On-duty admin (TDR 074)</b><small>Same rota as the CRM inbox.</small></span></label>
+          <label class="${settings.generalAnswer==="any"?"on":""}" onclick="settings.generalAnswer='any';render()"><input type="radio" ${settings.generalAnswer==="any"?"checked":""}/><span><b>Anyone on the team</b><small>Shared queue, first to answer.</small></span></label>
+        </div>
+      </div>
+      <div class="card rel" style="margin-top:20px">
+        <div class="hd"><b>Notifications</b><small>who gets what · learners can turn emails off in their menu</small></div>
+        <div class="bd" style="padding:0">
+          <table>
+            <thead><tr><th>Event</th><th>Who</th><th>In-app</th><th>Email</th></tr></thead>
+            <tbody>
+              ${NOTIF_RULES.map((r, i) => `<tr><td><b>${r.ev}</b>${r.rec ? ` <span class="chip g" style="font-size:9px">Recommended</span>` : ""}</td><td class="muted">${r.who}</td>
+                <td><button class="toggle ${r.app ? "on" : ""}" onclick="NOTIF_RULES[${i}].app=!NOTIF_RULES[${i}].app;render()"></button></td>
+                <td><select class="sel" style="box-shadow:none;padding:2px 6px;font-size:12px" onchange="NOTIF_RULES[${i}].email=this.value">${["Off", "Instant", "Daily digest"].map(o => `<option ${r.email === o ? "selected" : ""}>${o}</option>`).join("")}</select></td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+        <span class="note" style="top:-12px;right:14px">Answers email the asker; comments only email the answer's author; votes are batched</span>
+      </div>
+      <div class="card rel" style="margin-top:20px">
+        <div class="hd"><b>XP &amp; badges</b><span class="chip y">Decide: MVP or Phase 2</span></div>
+        <div class="bd">
+          ${sw("badges", "Award badges", "No rank ladder. Badges for real actions, in tiers: Bronze · Silver · Gold · Honor (challenge 4th/5th) · S · S+. Repeats show ×N.")}
+          <div class="sec-t">TITLES (TOP XP)</div>
+          <table><thead><tr><th>Title</th><th>Tier</th><th>Who</th><th>Resets</th></tr></thead><tbody>
+            <tr><td class="ar"><b>نجم الأسبوع</b></td><td><span class="chip y">Gold</span></td><td>#1 XP this week</td><td class="muted">Every Sat · kept ×N</td></tr>
+            <tr><td class="ar"><b>نجم الشهر</b></td><td><span class="chip" style="background:#7C3AED;color:#fff">S</span></td><td>#1 XP this month</td><td class="muted">1st of month · kept ×N</td></tr>
+            <tr><td class="ar"><b>الأعلى XP</b></td><td><span class="chip" style="background:#141414;color:#FFD23F;border-color:#FFD23F">S+</span></td><td>#1 XP all time</td><td class="muted">Live — moves when passed</td></tr>
+          </tbody></table>
+          <div class="help muted" style="font-size:11px;margin-top:6px">S / S+ holders get a coloured frame on their avatar. Challenge winners (1st–5th) get numbered medals when you publish winners in Challenges.</div>
+          <div class="sec-t">XP PER ACTION</div>
+          <table><thead><tr><th>Action</th><th>XP</th></tr></thead><tbody>
+            <tr><td>Ask a question</td><td><input type="text" value="5" style="width:60px" class="num" /></td></tr>
+            <tr><td>Post an answer</td><td><input type="text" value="10" style="width:60px" class="num" /></td></tr>
+            <tr><td>Your answer gets an upvote</td><td><input type="text" value="2" style="width:60px" class="num" /></td></tr>
+            <tr><td>Your answer is accepted</td><td><input type="text" value="15" style="width:60px" class="num" /></td></tr>
+            <tr><td>Challenge entry / 1st · 2nd · 3rd · 4th · 5th</td><td class="num muted">50 / 200 · 150 · 100 · 60 · 40</td></tr>
+          </tbody></table>
+          <div class="help muted" style="font-size:11px;margin-top:8px">Staff never earn XP or badges — they show the <span class="chip k" style="padding:0 5px">تيم يحيى تك</span> / <span class="chip b" style="padding:0 5px">المدرس</span> badge only (same as lesson discussions).</div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+let tt;
+function toast(t) { const el = document.getElementById("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2200); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+render();
+</script>
+</body>
+</html>
