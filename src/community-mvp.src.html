@@ -632,6 +632,8 @@
   .pf-meta { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--muted-fg); }
   .pf-meta span { display: inline-flex; align-items: center; gap: 5px; }
   .pf-chips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .pf-rank { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: transform .08s, box-shadow .08s; }
+  .pf-rank:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 #000 !important; }
   .pf-rank { font-size: 12px; font-weight: 900; border: 2px solid var(--border); background: var(--primary); color: #fff; padding: 1px 10px; box-shadow: 2px 2px 0 #000; }
   .pf-stats { display: flex; border: 2px solid var(--border); background: var(--background); }
   .pf-stats div { padding: 10px 16px; text-align: center; }
@@ -997,6 +999,7 @@ const ICONS = {
   zap:      `<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>`,
   star:     `<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>`,
   calendar: `<path d="M3 5h18v16H3z"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="m12 11.8 1.1 2.2 2.4.35-1.75 1.7.4 2.4L12 17.3l-2.15 1.15.4-2.4-1.75-1.7 2.4-.35z"/>`,
+  code:     `<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/><path d="m14 4-4 16"/>`,
   crown:    `<path d="M3 8l4.5 4L12 4.5l4.5 7.5L21 8l-2 10H5z"/><path d="M5 21h14"/>`,
 };
 let gid = 0;
@@ -1065,7 +1068,7 @@ function celebrate(id) {
     const shape = i % 3 === 0 ? "plus" : i % 3 === 1 ? "sq" : "bar";
     return `<span class="pt ${shape}" style="--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;--r:${Math.random() * 720 - 360}deg;background:${shape === "plus" ? "transparent" : cols[i % cols.length]};color:${cols[i % cols.length]};animation-delay:${.35 + Math.random() * .15}s"></span>`;
   }).join("");
-  const kicker = b.tier === "splus" ? "👑 لقب حي — إنت الأعلى XP في المجتمع كله" : b.tier === "s" ? "لقب الشهر" : b.medal ? "تحدي الأسبوع" : "شارة جديدة";
+  const kicker = b.rank ? "رتبة جديدة على المنصة" : b.tier === "splus" ? "👑 لقب حي — إنت الأعلى XP في المجتمع كله" : b.tier === "s" ? "لقب الشهر" : b.medal ? "تحدي الأسبوع" : "شارة جديدة";
   el.className = "celebrate open c-" + b.tier;
   el.innerHTML = `
     <div class="flash"></div>
@@ -1098,7 +1101,7 @@ function openGallery() {
     <div class="tier-legend">${["bronze", "silver", "gold", "s", "splus"].map(k => `<div class="tl"><span class="tierchip lbl ${k}">${TIERS[k].label}</span><small>${TIERS[k].desc}</small></div>`).join("")}</div>
     <div class="inspo">مستوحاة من: <b>Stack Overflow</b> (برونزي ← فضي ← ذهبي) · <b>GitHub Achievements</b> (نفس الشارة تتكرر ×2 ×3 ×4) · <b>tier lists في الألعاب</b> (S و S+ للقمة بس). من غير رتب وظيفية ومن غير ألقاب مبالغ فيها.</div>
     ${groups.map(k => {
-      const ids = Object.keys(BADGES).filter(id => BADGES[id].tier === k && (k !== "bronze" && k !== "silver" && k !== "gold" ? true : true));
+      const ids = Object.keys(BADGES).filter(id => !BADGES[id].rank && BADGES[id].tier === k && (k !== "bronze" && k !== "silver" && k !== "gold" ? true : true));
       if (!ids.length) return "";
       return `<div class="g-sec"><div class="g-hd"><span class="tierchip lbl ${k}">${TIERS[k].label}</span><b><bdi>${TIERS[k].ar}</bdi></b></div>
         <div class="g-grid">${ids.map(id => { const b = BADGES[id], n = ME.badges[id]; return `
@@ -1632,6 +1635,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { closeThrea
 /* ═══════════════════════ Leaderboard (copy of /leaderboard + community) ═══════════════════════ */
 const PLATFORM_RANKS = [[0, "المستكشف"], [800, "الكودر"], [2500, "صانع الحلول"], [6000, "صانع الأثر"], [12000, "رائد التقنية"]];
 const platformRank = (xp) => [...PLATFORM_RANKS].reverse().find(r => xp >= r[0])[1];
+/* Platform ranks (existing Gamification.ranks) as celebratable art — not shown in the badges gallery */
+const RANK_ART = [["bronze", "book"], ["bronze", "code"], ["silver", "zap"], ["gold", "star"], ["gold", "flame"]];
+PLATFORM_RANKS.forEach(([min, name], i) => { BADGES["rank_" + i] = { rank: true, tier: RANK_ART[i][0], icon: RANK_ART[i][1], name, how: min ? `رتبة على المنصة — وصلت لـ ${min.toLocaleString("en")} نقطة` : "أول رتبة لما تبدأ تتعلم", xp: 0 }; });
+const rankIdOf = (xp) => "rank_" + PLATFORM_RANKS.indexOf([...PLATFORM_RANKS].reverse().find(r => xp >= r[0]));
 const LB_EXTRA = {
   "ليلى سامي":   { xp: 5200, week: 280, month: 1300, lessons: 210 },
   "مصطفى رضا":   { xp: 3900, week: 240, month: 990,  lessons: 240 },
@@ -1793,7 +1800,7 @@ function renderProfile(name) {
         <div class="pf-id">
           <h1>${name}</h1>
           <div class="pf-meta"><span>${pi("pin", 15)} ${p.loc}</span><span>${pi("cal", 15)} عضو من ${p.since}</span><span class="latin">@${p.handle || "learner"}</span></div>
-          <div class="pf-chips"><span class="pf-rank">${platformRank(u.xp)}</span>${title ? tierChip(title) : ""}</div>
+          <div class="pf-chips"><button class="pf-rank" title="شوف أنيميشن الرتبة" onclick="celebrate(rankIdOf(${u.xp}))">${badgeArt(rankIdOf(u.xp), 18)} ${platformRank(u.xp)}</button>${title ? tierChip(title) : ""}</div>
         </div>
         <div class="pf-stats">
           <div><b class="latin">${p.courses.length}</b><small>كورسات مكتملة</small></div>
