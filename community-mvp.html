@@ -80,6 +80,7 @@
   .nitem.unread { background: color-mix(in srgb, var(--primary) 7%, transparent); }
   .nitem.unread::after { content: ""; position: absolute; top: 16px; left: 12px; width: 9px; height: 9px; background: var(--primary); border: 1.5px solid #000; }
   .nitem .ni { width: 36px; height: 36px; border: 2px solid var(--border); display: grid; place-items: center; font-size: 16px; flex: none; background: var(--background); overflow: hidden; }
+  .nitem .ni.ni-b { background: var(--card); }
   .nitem .ni img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
   .nitem .nt { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.55; padding-inline-end: 14px; }
   .nitem .nt b { font-weight: 900; }
@@ -965,7 +966,7 @@ let notifs = [
   { id: 1, kind: "answer", tab: "community", unread: true, who: "يحيى", text: `<b>يحيى</b> جاوب على سؤالك <q>الفرق بين revalidatePath و revalidateTag</q>`, min: 3, open: 11 },
   { id: 2, kind: "accepted", tab: "community", unread: true, icon: "✅", text: `<b>كريم وائل</b> اختار إجابتك كإجابة صحيحة`, xp: "+15", min: 42, open: 12 },
   { id: 3, kind: "votes", tab: "community", unread: true, icon: "⬆️", text: `سؤالك وصل <b>٣٠ صوت</b> — الناس محتاجة نفس الإجابة`, min: 120, open: 11 },
-  { id: 4, kind: "badge", tab: "community", unread: true, icon: "🥉", text: `ميدالية جديدة: <b>المركز التالت في التحدي</b>`, xp: "+100", min: 300 },
+  { id: 4, kind: "badge", badge: "ch3", tab: "community", unread: true, icon: "🥉", text: `ميدالية جديدة: <b>المركز التالت في التحدي</b>`, xp: "+100", min: 300 },
   { id: 5, kind: "comment", tab: "community", unread: false, who: "مريم أحمد", text: `<b>مريم أحمد</b> علّقت على إجابتك في <q>Hydration failed</q>`, min: 600, open: 12 },
   { id: 6, kind: "announce", tab: "announce", unread: false, icon: "📣", text: `<b>إعلان:</b> كورس TypeScript للمحترفين نزل 🎉`, min: 180, open: 2 },
   { id: 7, kind: "challenge", tab: "announce", unread: false, icon: "⚔", text: `<b>تحدي الأسبوع بدأ:</b> Landing page بـ Next.js — فاضل ٣ أيام`, min: 1500 },
@@ -1488,7 +1489,7 @@ function gainRep(n, msg) {
   if (!wasTop && ME.weekXp > USERS["مريم أحمد"].week) {
     ME.badges.week_top = (ME.badges.week_top || 0) + 1;
     setTimeout(() => { celebrate("week_top"); renderRail(); rerenderOpen(); }, 1300);
-    pushNotif({ icon: "⭐", text: `إنت دلوقتي <b>نجم الأسبوع</b> — الأعلى XP`, xp: "+100" });
+    pushNotif({ badge: "week_top", icon: "⭐", text: `إنت دلوقتي <b>نجم الأسبوع</b> — الأعلى XP`, xp: "+100" });
   }
 }
 function rerenderOpen() {
@@ -1509,12 +1510,12 @@ function renderNotifs() {
   const list = notifs.filter(n => nTab === "all" || n.tab === nTab);
   document.getElementById("n-list").innerHTML = list.map(n => `
     <div class="nitem ${n.unread ? "unread" : ""}" onclick="clickNotif(${n.id})">
-      <span class="ni">${n.who ? (n.who === ME.name ? `<img src="${ME.img}">` : STAFF[n.who]?.photo ? `<img src="${STAFF[n.who].photo}">` : STAFF[n.who] ? `<span style="font-family:Space Grotesk;font-weight:900">Y</span>` : `<span style="font-weight:900">${n.who[0]}</span>`) : n.icon}</span>
+      <span class="ni ${n.badge ? "ni-b" : ""}">${n.badge ? badgeArt(n.badge, 26) : n.who ? (n.who === ME.name ? `<img src="${ME.img}">` : STAFF[n.who]?.photo ? `<img src="${STAFF[n.who].photo}">` : STAFF[n.who] ? `<span style="font-family:Space Grotesk;font-weight:900">Y</span>` : `<span style="font-weight:900">${n.who[0]}</span>`) : n.icon}</span>
       <span class="nt">${n.text}${n.xp ? `<span class="xpchip">${n.xp}</span>` : ""}<small>${ago(n.min)}</small></span>
     </div>`).join("") || `<div style="padding:30px;text-align:center;font-weight:800;color:var(--muted-fg)">مفيش إشعارات 🎉</div>`;
   syncBell();
 }
-function clickNotif(id) { const n = notifs.find(x => x.id === id); n.unread = false; syncBell(); closeDDs(); if (n.open) openThread(n.open); }
+function clickNotif(id) { const n = notifs.find(x => x.id === id); n.unread = false; syncBell(); closeDDs(); if (n.badge) celebrate(n.badge); else if (n.open) openThread(n.open); }
 function markAllRead() { notifs.forEach(n => n.unread = false); renderNotifs(); }
 function pushNotif(n) { notifs.unshift({ id: Date.now() + Math.random(), tab: "community", unread: true, min: 0, ...n }); syncBell(true); if (document.getElementById("dd-notif").classList.contains("open")) renderNotifs(); }
 function syncBell(pop) { const d = document.getElementById("bell-dot"), c = notifs.filter(n => n.unread).length; d.textContent = c; d.style.display = c ? "" : "none"; if (pop) { d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop"); } }
